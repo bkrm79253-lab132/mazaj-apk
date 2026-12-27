@@ -237,9 +237,11 @@
         <div style="display:flex;gap:.4rem;flex-wrap:wrap">
           <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>أقل مبلغ شحن (جنيه)</span><input id="bill-min" type="number" inputmode="numeric" min="1" aria-label="أقل مبلغ شحن بالجنيه" /></label>
           <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>أعلى مبلغ شحن (جنيه)</span><input id="bill-max" type="number" inputmode="numeric" min="1" aria-label="أعلى مبلغ شحن بالجنيه" /></label>
-          <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>سعر الكوين (جنيه)</span><input id="bill-rate" type="number" inputmode="decimal" min="0.01" step="0.01" aria-label="سعر الكوين بالجنيه" /></label>
+          <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>كوينز لكل جنيه</span><input id="bill-rate" type="number" inputmode="decimal" min="0.01" step="0.01" aria-label="عدد الكوينز مقابل الجنيه الواحد" /></label>
           <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>الماسة الواحدة بكام كوينز</span><input id="bill-xrate" type="number" inputmode="decimal" min="0.01" step="0.01" aria-label="سعر صرف الماسة الواحدة بالكوينز" /></label>
         </div>
+        <p class="sub" style="margin:.1rem 0 0">يعني الجنيه يجيب كام كوين.</p>
+        <div id="bill-live" class="sub" role="status" aria-live="polite" style="margin:.4rem 0;font-weight:600"></div>
         <p class="sub">سعر الصرف ده هو اللي بيحوّل ماسات البنت لكوينز في تبويب «استبدال الكوينز» عندها.</p>
         <p class="sub">قيمة كل سعر: عدّل عدد الكوينز أو الماسات اللي بتديها لكل باقة.</p>
         <div id="bill-packs" role="list" aria-label="قيمة الكوينز لكل باقة شحن"></div>

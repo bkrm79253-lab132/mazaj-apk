@@ -122,6 +122,53 @@
   }
 
   /* ---------------- الإدارة: صفحة الشحن والسحب ---------------- */
+  var packsCache = [];      /* آخر باقات الشحن المحمّلة — للعرض المحسوب فقط */
+  var rewardCache = null;   /* أسعار دقائق المكالمات — قراءة فقط */
+
+  function fmtEgp(n) { return (Math.round(n * 100) / 100).toFixed(2); }
+
+  async function loadRewardRates() {
+    if (rewardCache) return rewardCache;
+    try {
+      var rr = await sb.rpc("admin_get_reward_settings");
+      var vals = {};
+      (rr.data || []).forEach(function (x) { vals[x.key] = x.value; });
+      rewardCache = vals;
+    } catch (e) { rewardCache = {}; }
+    return rewardCache;
+  }
+
+  /* سطر محسوب تحت خانات الشحن: سعر دقيقة الصوت والفيديو وأقل باقة بالجنيه.
+     عرض فقط — مش بيكتب أي حاجة في app_settings. */
+  async function updateLivePrices() {
+    var box = $("bill-live"); if (!box) return;
+    var rate = Number((($("bill-rate") || {}).value) || 0);
+    if (!(rate > 0)) {
+      box.textContent = "اكتب عدد الكوينز في الجنيه الأول عشان يظهر السعر الحقيقي.";
+      return;
+    }
+    var vals = await loadRewardRates();
+    var voice = Number(vals["call_rate_voice_L0"] || 0);
+    var video = Number(vals["call_rate_video_L0"] || 0);
+    function perMin(coins) {
+      if (!(coins > 0)) return "مجانًا";
+      return fmtEgp(coins / rate) + " جنيه";
+    }
+    var parts = [];
+    parts.push("دقيقة الصوت (مستوى 0) = " + perMin(voice));
+    parts.push("دقيقة الفيديو (مستوى 0) = " + perMin(video));
+    var cheapest = null;
+    (packsCache || []).forEach(function (p) {
+      var pr = Number(p.price || 0);
+      if (!(pr > 0)) return;
+      if (!cheapest || pr < Number(cheapest.price || 0)) cheapest = p;
+    });
+    if (cheapest) {
+      parts.push("أقل باقة شحن: " + Number(cheapest.coins || 0) + " كوين بـ " + fmtEgp(Number(cheapest.price)) + " جنيه");
+    }
+    box.textContent = "بالأسعار الحالية: " + parts.join(" — ") + ".";
+  }
+
   async function renderBilling() {
     if (!isAdmin()) return;
     var r1 = await sb.rpc("admin_billing_settings");
@@ -158,6 +205,7 @@
     renderOrders();
     renderEvents();
     renderTiers();
+    updateLivePrices();
   }
 
   async function renderEvents() {
@@ -182,6 +230,8 @@
     box.innerHTML = "";
     if (r.error) { box.appendChild(el("p", { class: "sub" }, "تعذر تحميل الباقات: " + r.error.message)); return; }
     var packs = r.data || [];
+    packsCache = packs;
+    updateLivePrices();
     if (!packs.length) box.appendChild(el("p", { class: "sub" }, "مفيش باقات معروضة."));
     packs.forEach(function (p) {
       var item = row2(), m = meta();
@@ -343,6 +393,11 @@
     open.addEventListener("click", openWallet);
     back.addEventListener("click", function () { showView("account"); open.focus(); });
     var sb2 = $("bill-save"); if (sb2) sb2.addEventListener("click", saveBilling);
+    ["bill-rate", "bill-min", "bill-max"].forEach(function (id) {
+      var e = $(id); if (e) e.addEventListener("input", updateLivePrices);
+    });
+    var packsBox = $("bill-packs");
+    if (packsBox) packsBox.addEventListener("input", updateLivePrices);
     var t1 = $("wd-tab-cash"), t2 = $("wd-tab-swap");
     function tabOn(btn) {
       [t1, t2].forEach(function (b) { if (!b) return; b.classList.toggle("is-on", b === btn); b.setAttribute("aria-selected", b === btn ? "true" : "false"); });
