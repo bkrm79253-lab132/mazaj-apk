@@ -1,0 +1,13 @@
+{
+  "rewrites": [
+    { "source": "/join", "destination": "/join.html" }
+  ],
+  "headers": [
+    {
+      "source": "/join.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    }
+  ]
+}

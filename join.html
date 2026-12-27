@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دعوة وكالة فرعية — مزاج</title>
+<meta name="description" content="افتح دعوة الوكالة الفرعية في تطبيق مزاج، أو نزّل التطبيق.">
+<style>
+  :root {
+    --bg: #0d0b14;
+    --card: #171325;
+    --gold: #d9b46a;
+    --gold-soft: #f0d9a8;
+    --text: #f4f1ea;
+    --muted: #a99fb3;
+    --line: #2b2340;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 18px;
+    background: radial-gradient(1200px 600px at 50% -10%, #241a3d 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: "Segoe UI", "Tahoma", "Noto Naskh Arabic", sans-serif;
+    line-height: 1.7;
+  }
+  main {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 28px 22px 24px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  h1 { font-size: 1.35rem; margin: 0 0 6px; }
+  .sub { color: var(--muted); font-size: .95rem; margin: 0 0 20px; }
+  .code-box {
+    border: 1px dashed var(--gold);
+    border-radius: 14px;
+    padding: 14px 12px;
+    margin: 0 0 8px;
+    background: rgba(217,180,106,.07);
+  }
+  .code-label { font-size: .8rem; color: var(--muted); margin: 0 0 4px; }
+  .code {
+    font-family: ui-monospace, "Courier New", monospace;
+    font-size: 1.6rem;
+    letter-spacing: .18em;
+    color: var(--gold-soft);
+    font-weight: 700;
+    word-break: break-all;
+  }
+  .hint { font-size: .82rem; color: var(--muted); margin: 8px 0 20px; }
+  a.btn, button.btn {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    margin: 0 0 10px;
+    border-radius: 12px;
+    border: 1px solid var(--gold);
+    background: linear-gradient(180deg, #e6c67f, #c9a259);
+    color: #1a1320;
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  a.btn.ghost, button.btn.ghost {
+    background: transparent;
+    color: var(--gold-soft);
+    font-weight: 600;
+  }
+  a.btn:focus-visible, button.btn:focus-visible {
+    outline: 3px solid #7fd0ff;
+    outline-offset: 3px;
+  }
+  .hidden { display: none !important; }
+  .note { font-size: .78rem; color: var(--muted); margin: 16px 0 0; }
+  footer { margin-top: 18px; font-size: .75rem; color: #6f667d; }
+</style>
+</head>
+<body>
+<main>
+  <h1>دعوة وكالة فرعية</h1>
+  <p class="sub" id="intro">وصلت لك دعوة للانضمام كوكالة فرعية في مزاج.</p>
+
+  <div class="code-box hidden" id="codeBox">
+    <p class="code-label">كود الدعوة</p>
+    <p class="code" id="codeText" aria-live="polite">—</p>
+  </div>
+  <p class="hint hidden" id="codeHint">
+    الكود بيتسجّل لوحده لما تفتح التطبيق من هنا. ولو حبيت تكتبه بإيدك: انسخه
+    من الزر تحت، وبعدها مركز الوكالة ← «قبول دعوة وكالة فرعية».
+  </p>
+
+  <a class="btn" id="openApp" href="#">افتح تطبيق مزاج</a>
+  <button class="btn ghost" type="button" id="copyBtn">انسخ كود الدعوة</button>
+  <a class="btn ghost hidden" id="storeBtn" href="#">نزّل التطبيق من جوجل بلاي</a>
+  <a class="btn ghost hidden" id="apkBtn" href="#">نزّل ملف التطبيق (APK)</a>
+
+  <p class="note" id="noAppNote">
+    لو التطبيق مش متسطّب على جهازك، استخدم أزرار التنزيل. الكود يفضل شغال
+    لحد ما حد يستخدمه.
+  </p>
+  <footer>مزاج — منصة دردشة وبث</footer>
+</main>
+
+<script>
+  // ===== إعدادات النشر: عدّل الروابط هنا فقط =====
+  var CONFIG = {
+    scheme: 'com.mazaj.app://join',
+    storeUrl: '',   // رابط جوجل بلاي (فاضي لحد ما يبقى موجود)
+    // رابط ثابت في جيتهاب بيشاور على أحدث نسخة من الـAPK دايمًا.
+    apkUrl: 'https://github.com/bkrm79253-lab132/mazaj-apk/releases/download/apk-latest/mazaj-arm64-release.apk'
+  };
+
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var raw = params.get('sub') || params.get('code') || '';
+    var code = raw.trim().toUpperCase();
+    var deepLink = CONFIG.scheme + (code ? '?sub=' + encodeURIComponent(code) : '');
+
+    document.getElementById('openApp').setAttribute('href', deepLink);
+
+    if (code) {
+      document.getElementById('codeText').textContent = code;
+      document.getElementById('codeBox').classList.remove('hidden');
+      document.getElementById('codeHint').classList.remove('hidden');
+      document.getElementById('intro').textContent =
+        'وصلت لك دعوة للانضمام كوكالة فرعية في مزاج. الكود جاهز تحت.';
+
+      var copyBtn = document.getElementById('copyBtn');
+      copyBtn.addEventListener('click', function () {
+        var done = function () {
+          copyBtn.textContent = 'تم النسخ';
+          setTimeout(function () { copyBtn.textContent = 'انسخ كود الدعوة'; }, 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done, function () { fallback(); });
+        } else {
+          fallback();
+        }
+        function fallback() {
+          var area = document.createElement('textarea');
+          area.value = code;
+          area.setAttribute('readonly', 'readonly');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          try { document.execCommand('copy'); done(); } catch (e) {}
+          document.body.removeChild(area);
+        }
+      });
+    } else {
+      document.getElementById('copyBtn').classList.add('hidden');
+      document.getElementById('intro').textContent =
+        'افتح تطبيق مزاج، أو نزّله لو مش عندك.';
+    }
+
+    if (CONFIG.storeUrl) {
+      var store = document.getElementById('storeBtn');
+      store.setAttribute('href', CONFIG.storeUrl);
+      store.classList.remove('hidden');
+    }
+    if (CONFIG.apkUrl) {
+      var apk = document.getElementById('apkBtn');
+      apk.setAttribute('href', CONFIG.apkUrl);
+      apk.classList.remove('hidden');
+    }
+    if (!CONFIG.storeUrl && !CONFIG.apkUrl) {
+      document.getElementById('noAppNote').textContent =
+        'لو التطبيق مش متسطّب على جهازك، اطلب لينك التنزيل من الوكيل اللي بعتلك الدعوة.';
+    }
+  })();
+</script>
+</body>
+</html>
