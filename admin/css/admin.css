@@ -120,3 +120,8 @@ label.field > span, label.sub > span{font-size:.8rem; color:var(--muted)}
 .gift-adm .ic svg{width:1.6rem; height:1.6rem}
 .gift-adm svg, #admin-gifts-list svg, #levels-list svg{max-width:2.25rem; max-height:2.25rem}
 button .ic svg{width:1.1rem; height:1.1rem}
+
+/* العناصر المخفية فعليًا: .center-card عندها display:grid وده كان بيتغلّب على
+   خاصية hidden، فكانت شاشة «جارٍ التحقق من الجلسة» وشاشة الدخول بتفضل ظاهرة
+   فوق اللوحة حتى بعد تسجيل الدخول. */
+[hidden]{display:none !important}
