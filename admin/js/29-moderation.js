@@ -1,5 +1,6 @@
 /* admin/js/29-moderation.js — منقول من النسخة القديمة (js/29-moderation.js) كما هو، بلا اعتماد على كود التطبيق */
 // ---------- الحظر والوكالات (لوحة الإدارة) ----------
+const $ = (id) => document.getElementById(id);
 function modDate(iso) {
   if (!iso) return "بدون تاريخ";
   try { return new Date(iso).toLocaleDateString("ar-EG"); } catch (e) { return "بدون تاريخ"; }
