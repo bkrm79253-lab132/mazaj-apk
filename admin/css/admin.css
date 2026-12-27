@@ -112,3 +112,11 @@ label.field > span, label.sub > span{font-size:.8rem; color:var(--muted)}
   .side{position:static; flex-direction:row; flex-wrap:wrap}
   .nav-link{flex:1 1 45%}
 }
+
+/* أيقونات SVG داخل اللوحة: من غير تحديد مقاس، الـSVG بياخد عرض الحاوية كله ويطلع ضخم
+   (كان بيحصل في أيقونة الهدية وفي أيقونة عنوان «لوحة الإدارة»). */
+.ic{display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; vertical-align:middle}
+.ic svg{width:1.35rem; height:1.35rem; display:block; flex:0 0 auto}
+.gift-adm .ic svg{width:1.6rem; height:1.6rem}
+.gift-adm svg, #admin-gifts-list svg, #levels-list svg{max-width:2.25rem; max-height:2.25rem}
+button .ic svg{width:1.1rem; height:1.1rem}
