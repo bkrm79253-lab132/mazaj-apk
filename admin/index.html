@@ -360,6 +360,32 @@
           <select id="lvl-host-sel"></select>
           <button id="lvl-assign-save" class="full secondary">حفظ التعيين</button>
         </div>
+        <h3 class="set-h">الإطارات (الفخامة)</h3>
+        <p class="sub">كل ما هنا يُحفظ في قاعدة البيانات ويظهر في التطبيق فورًا. السعر صفر = إطار يُفتح بالمستوى فقط ولا يُشترى.</p>
+        <div id="fr-admin-body" role="list" aria-label="الإطارات وأسعارها ومددها"></div>
+        <button id="fr-add" class="full secondary" type="button" aria-label="إضافة إطار جديد">إضافة إطار جديد</button>
+        <div id="fr-admin-status" class="status" role="status" aria-live="polite"></div>
+
+        <h3 class="set-h">SVIP — المستويات والمزايا</h3>
+        <p class="sub">الحد = قيمة الإنفاق الشهري المطلوبة للوصول للمستوى. تغيير أي رقم هنا يظهر في التطبيق فورًا.</p>
+        <div id="sv-levels" role="list" aria-label="مستويات SVIP"></div>
+        <h4 class="set-h">مزايا SVIP</h4>
+        <p class="sub">كل ميزة بكود واسم ووصف وأقل مستوى يفتحها وترتيب ظهورها.</p>
+        <div id="sv-benefits" role="list" aria-label="مزايا SVIP"></div>
+        <h4 class="set-h">ميزة جديدة</h4>
+        <div class="composer">
+          <input id="sv-new-code" dir="ltr" placeholder="الكود (إنجليزي)" aria-label="كود الميزة الجديدة بالإنجليزي" />
+          <input id="sv-new-name" placeholder="اسم الميزة" aria-label="اسم الميزة الجديدة" />
+        </div>
+        <input id="sv-new-desc" placeholder="الوصف (اختياري)" aria-label="وصف الميزة الجديدة" />
+        <div class="composer">
+          <input id="sv-new-level" type="number" inputmode="numeric" min="0" max="20" placeholder="أقل مستوى" aria-label="أقل مستوى يفتح الميزة الجديدة" />
+          <input id="sv-new-sort" type="number" inputmode="numeric" min="0" max="9999" placeholder="الترتيب" aria-label="ترتيب ظهور الميزة الجديدة" />
+          <label class="check-row"><input type="checkbox" id="sv-new-active" checked /> مفعّلة</label>
+        </div>
+        <button id="sv-new-save" class="full secondary" type="button" aria-label="إضافة الميزة الجديدة">إضافة الميزة</button>
+        <div id="sv-admin-status" class="status" role="status" aria-live="polite"></div>
+
         <h3 class="set-h">سجل إجراءات الإدارة</h3>
         <div id="act-log" role="list" aria-label="سجل إجراءات المشرفين والمدير"></div>
         <h3 class="set-h">مكالمات جارية</h3>
@@ -380,6 +406,8 @@
 <script src="js/30-wallet.js"></script>
 <script src="js/06-levels.js"></script>
 <script src="js/10-gifts.js"></script>
+<script src="js/27-frames.js"></script>
+<script src="js/28-svip.js"></script>
 <script src="js/07-rooms-agency-panels.js"></script>
 <script src="js/19-admin-rewards.js"></script>
 <script src="js/29-moderation.js"></script>
