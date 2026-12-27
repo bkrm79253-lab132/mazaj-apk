@@ -378,6 +378,7 @@
         });
       }
     } catch (e) {}
+    try { if (isAdmin()) setTimeout(renderBilling, 200); } catch (e) {}
     return true;
   }
 
