@@ -1,0 +1,1650 @@
+/* ============================================================
+   css/polish.css — طبقة تحسين الشكل الداخلي لتطبيق تواصل
+   Loaded after app.css. Does not change any markup or JS hooks:
+   it only refines tokens, surfaces, controls, states and motion.
+   ============================================================ */
+
+/* ---------- 1. tokens ---------- */
+:root{
+  --ink:#0C0A08;
+  --surface:#191410;
+  --surface-2:#221B15;
+  --surface-3:#2A211A;
+  --line:rgba(245,239,230,.09);
+  --line-2:rgba(245,239,230,.16);
+  --accent-soft:#EBA98C;
+  --ok:#4FB07C;
+  --warn:#DDA845;
+  --r-xl:24px;
+  --r-lg:20px;
+  --r-md:14px;
+  --r-sm:10px;
+  --shadow-1:inset 0 1px 0 rgba(255,255,255,.045), 0 10px 28px rgba(0,0,0,.34);
+  --shadow-2:0 24px 60px rgba(0,0,0,.5);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+html.light{
+  --ink:#F7F4EE;
+  --surface:#FFFFFF;
+  --surface-2:#F4EFE7;
+  --surface-3:#EDE6DB;
+  --line:rgba(26,22,17,.10);
+  --line-2:rgba(26,22,17,.18);
+  --accent-soft:#8E3A1C;
+  --ok:#2F7D58;
+  --shadow-1:0 1px 2px rgba(26,22,17,.05), 0 10px 26px rgba(26,22,17,.07);
+  --shadow-2:0 24px 60px rgba(26,22,17,.16);
+}
+
+/* ---------- 2. page canvas ---------- */
+html{ scroll-behavior:smooth; }
+body{
+  background-color:var(--bg) !important;
+  background-image:
+    radial-gradient(120% 55% at 100% -5%, rgba(194,86,47,.18), transparent 62%),
+    radial-gradient(90% 45% at -10% 105%, rgba(201,162,39,.09), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 55%, var(--bg) 100%) !important;
+  background-attachment:fixed !important;
+  overscroll-behavior-y:contain;
+}
+html.light body{
+  background-image:
+    radial-gradient(120% 55% at 100% -5%, rgba(194,86,47,.10), transparent 62%),
+    radial-gradient(90% 45% at -10% 105%, rgba(201,162,39,.10), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%) !important;
+}
+main{ padding:1.05rem 1rem 6.2rem; }
+
+/* ---------- 3. type ---------- */
+h1{ font-size:1.42rem; font-weight:700; letter-spacing:-.01em; line-height:1.45; }
+h2{ font-size:1.04rem; font-weight:600; letter-spacing:-.005em; line-height:1.5; }
+h3, .set-h{ letter-spacing:.02em; }
+.sub{ font-size:.86rem; line-height:1.75; }
+b, strong{ font-weight:600; }
+
+/* section label above grouped content */
+.set-h{
+  color:var(--muted); font-size:.74rem; font-weight:600;
+  letter-spacing:.06em; margin:1.35rem 0 .55rem;
+}
+
+/* ---------- 4. app bar ---------- */
+header.bar{
+  background:color-mix(in srgb, var(--surface) 82%, transparent);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  padding:.62rem 1rem;
+  padding-inline-end:4.1rem;
+  min-height:58px;
+  gap:.55rem;
+}
+html.light header.bar{ background:color-mix(in srgb, #FFFFFF 86%, transparent); }
+header.bar .badge{
+  border:0; border-inline-start:0;
+  background:none; box-shadow:none; border-radius:0; padding:0;
+  color:var(--accent);
+  font-size:1.02rem; font-weight:700; letter-spacing:.03em;
+}
+header.bar .sub{
+  display:inline-flex; align-items:center; gap:.4rem;
+  background:var(--surface-2); border:1px solid var(--line);
+  border-radius:999px; padding:.3rem .7rem .3rem .55rem;
+  font-size:.82rem; color:var(--text); font-variant-numeric:tabular-nums;
+}
+header.bar .sub:has(.credit-unit)::before{ display:none; }
+header.bar .sub::before{
+  content:""; width:15px; height:15px; flex:0 0 15px; border-radius:50%;
+  background:
+    radial-gradient(circle at 34% 30%, #F4D27A, #C9A227 62%, #9A7A15 100%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);
+}
+header.bar button.secondary{
+  min-height:38px; padding:.3rem .7rem; border-radius:11px;
+  background:var(--surface-2); border:1px solid var(--line);
+}
+header.bar .ic svg{ width:19px; height:19px; }
+#theme-toggle{
+  background:var(--surface-2); border:1px solid var(--line); border-radius:11px;
+  min-height:38px; padding:.35rem .55rem;
+}
+#theme-toggle .ic svg{ width:19px; height:19px; }
+
+/* ---------- 5. cards & surfaces ---------- */
+.card{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 42%),
+    var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--r-xl);
+  padding:1.15rem 1.1rem;
+  box-shadow:var(--shadow-1);
+}
+html.light .card{
+  background:var(--card);
+  border-color:var(--line);
+  box-shadow:var(--shadow-1);
+}
+.card + .card{ margin-top:.9rem; }
+.card > h2:first-child, .card > h1:first-child{ margin-top:.1rem; }
+.card > h2 + .sub{ margin-top:-.15rem; }
+
+/* home hero card */
+#view-home > .card:first-child{
+  background:
+    radial-gradient(140% 120% at 100% 0%, rgba(194,86,47,.22), transparent 58%),
+    radial-gradient(90% 80% at 0% 100%, rgba(201,162,39,.10), transparent 60%),
+    var(--card);
+  border-color:rgba(201,162,39,.20);
+  padding:1.35rem 1.15rem 1.2rem;
+}
+#view-home > .card:first-child h1{ margin-bottom:.2rem; }
+#view-home > .card:first-child h1 span{ color:var(--accent-soft); }
+
+/* ---------- 6. buttons ---------- */
+button, .btn{
+  background:linear-gradient(180deg, #CE6037, #AE4622);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:var(--r-md);
+  min-height:48px;
+  font-weight:600;
+  letter-spacing:.005em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 8px 20px rgba(160,62,26,.26);
+  transition:transform .09s var(--ease), filter .15s var(--ease), background-color .15s var(--ease), box-shadow .15s var(--ease);
+}
+button:hover, .btn:hover{ filter:brightness(1.06); }
+button:active, .btn:active{ transform:translateY(1px) scale(.996); filter:brightness(.98); }
+button:disabled{ opacity:.45; filter:none; box-shadow:none; }
+button.secondary, .btn.secondary{
+  background:var(--surface-2);
+  border:1px solid var(--line-2);
+  color:var(--text);
+  box-shadow:none;
+}
+button.secondary:hover, .btn.secondary:hover{ background:var(--surface-3); filter:none; }
+button.danger{ background:linear-gradient(180deg,#D25550,#B33A36); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 8px 20px rgba(179,58,54,.22); }
+button.full{ margin-top:.5rem; }
+:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+h1:focus-visible, h2:focus-visible, h3:focus-visible{ outline:none; }
+
+/* icon-only round buttons */
+.iconbtn{
+  width:46px; height:46px; border-radius:var(--r-md);
+  background:var(--surface-2); border:1px solid var(--line-2); color:var(--text);
+  box-shadow:none;
+}
+.iconbtn .ic svg, .iconbtn svg{ width:21px; height:21px; }
+.ic svg{ width:20px; height:20px; }
+button .ic, .btn .ic{ display:inline-flex; align-items:center; vertical-align:-.2em; }
+
+/* ---------- 7. inputs ---------- */
+input, select, textarea{
+  background:var(--surface-2);
+  border:1px solid var(--line-2);
+  border-radius:var(--r-md);
+  min-height:48px;
+  padding:.72rem .9rem;
+  transition:border-color .15s var(--ease), box-shadow .15s var(--ease), background-color .15s var(--ease);
+}
+input:hover, select:hover, textarea:hover{ border-color:rgba(245,239,230,.24); }
+input:focus, select:focus, textarea:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 4px var(--ring);
+  background:var(--surface-3);
+}
+html.light input:focus, html.light select:focus, html.light textarea:focus{ background:#fff; }
+input::placeholder, textarea::placeholder{ color:var(--muted); opacity:.75; }
+.file-btn{
+  border:1px dashed var(--line-2); border-radius:var(--r-md);
+  background:var(--surface-2); min-height:48px;
+}
+
+/* ---------- 8. segmented tabs ---------- */
+.subtabs{
+  display:flex; gap:.25rem;
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  border-radius:var(--r-md);
+  padding:.25rem;
+  margin:.5rem 0 .9rem;
+  border-bottom:1px solid var(--line);
+}
+.subtabs [role="tab"], .subtabs button{
+  flex:1; min-height:40px; padding:.45rem .3rem;
+  border:0; border-radius:calc(var(--r-md) - 4px);
+  background:transparent; color:var(--muted);
+  font-size:.9rem; font-weight:600; box-shadow:none;
+  transition:background-color .18s var(--ease), color .18s var(--ease);
+}
+.subtabs [role="tab"][aria-selected="true"], .subtabs button[aria-selected="true"]{
+  background:var(--surface-3);
+  color:var(--text);
+  box-shadow:inset 0 0 0 1px var(--line-2), 0 2px 10px rgba(0,0,0,.25);
+}
+.subtabs [role="tab"][aria-selected="true"]::after{ display:none !important; }
+.subtabs button:not([role="tab"]){ background:var(--surface-2); }
+html.light .subtabs [role="tab"][aria-selected="true"]{ background:#fff; }
+
+/* ---------- 9. bottom navigation ---------- */
+nav.tabs{
+  background:color-mix(in srgb, var(--surface) 88%, transparent);
+  border-top:1px solid var(--line);
+  backdrop-filter:blur(20px) saturate(140%);
+  -webkit-backdrop-filter:blur(20px) saturate(140%);
+  padding:.32rem .3rem calc(.38rem + env(safe-area-inset-bottom));
+  gap:.15rem;
+}
+html.light nav.tabs{ background:color-mix(in srgb, #FFFFFF 90%, transparent); }
+nav.tabs button{
+  border-radius:var(--r-md);
+  min-height:56px;
+  font-size:.71rem;
+  color:var(--muted);
+  transition:color .18s var(--ease), background-color .18s var(--ease);
+}
+nav.tabs button .ico{ width:1.35rem; height:1.35rem; opacity:.9; }
+nav.tabs button.active{
+  color:var(--accent-soft);
+  background:linear-gradient(180deg, rgba(194,86,47,.18), rgba(194,86,47,.05));
+}
+html.light nav.tabs button.active{ color:var(--accent); }
+nav.tabs button.active .ico{ opacity:1; }
+
+/* ---------- 10. list rows ---------- */
+.person{
+  border-bottom:1px solid var(--line);
+  padding:.78rem .55rem;
+  margin:0 -.55rem;
+  border-radius:var(--r-md);
+  transition:background-color .15s var(--ease);
+}
+.person:hover{ background:var(--surface-2); }
+.person .nm{ font-size:.94rem; font-weight:600; }
+.online-row{
+  border-bottom:1px solid var(--line);
+  padding:.7rem .55rem; margin:0 -.55rem;
+  border-radius:var(--r-md);
+  transition:background-color .15s var(--ease);
+}
+.online-row:hover{ background:var(--surface-2); }
+.avatar{
+  border-radius:14px; background:linear-gradient(150deg, var(--surface-3), var(--surface-2));
+  border:1px solid var(--line-2); font-weight:600;
+}
+.chat-avatar, .cp-avatar{ background:linear-gradient(150deg, #CE6037, #8E3A1C); color:#FFF7F1; }
+.chat-profile{
+  background:var(--surface-2); border:1px solid var(--line);
+  border-radius:var(--r-lg); padding:.85rem;
+}
+.cp-chips span{
+  background:var(--surface-3); border:1px solid var(--line);
+  border-radius:999px; padding:2px 10px; color:var(--muted); font-size:.74rem;
+}
+
+/* ---------- 11. posts ---------- */
+.post-card{
+  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0)),
+             var(--card2);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:1rem;
+  margin:.8rem 0;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);
+}
+.post-card > img{ border-radius:var(--r-md); }
+.post-card button.secondary{ min-height:40px; font-size:.85rem; border-radius:12px; }
+
+/* ---------- 12. chat bubbles ---------- */
+.m{
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  border-radius:18px;
+  border-end-end-radius:6px;
+  padding:.62rem .85rem;
+  box-shadow:0 4px 12px rgba(0,0,0,.16);
+}
+.m.mine{
+  background:linear-gradient(160deg, #C9582F, #A8431F);
+  border-color:rgba(255,255,255,.10);
+  border-end-end-radius:18px;
+  border-end-start-radius:6px;
+  color:#FFF7F1;
+}
+.m small{ opacity:.7; font-size:.7rem; }
+.time-sep{ color:var(--muted); font-size:.72rem; opacity:.9; }
+.composer{ gap:.55rem; align-items:center; }
+.composer input{ border-radius:999px; padding-inline:.95rem; }
+.composer button{ border-radius:999px; padding-inline:1.1rem; }
+.reply-chip{
+  background:var(--surface-2); border:1px solid var(--line);
+  border-radius:var(--r-md);
+}
+
+/* ---------- 13. account rows ---------- */
+#view-account .card > button.full.secondary,
+#acc-entries > button.full.secondary,
+#fv-slot button,
+#tk-slot button,
+#view-settings .card > button.full.secondary{
+  display:flex; align-items:center; gap:.7rem;
+  justify-content:flex-start; text-align:start;
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  border-radius:var(--r-md);
+  padding:.85rem 1rem;
+  margin:.45rem 0;
+  font-weight:500;
+  box-shadow:none;
+}
+#view-account .card > button.full.secondary::after,
+#acc-entries > button.full.secondary::after,
+#fv-slot button::after,
+#tk-slot button::after,
+#view-settings .card > button.full.secondary::after{
+  content:""; margin-inline-start:auto; width:18px; height:18px; flex:0 0 18px;
+  background:currentColor; opacity:.45;
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg>") center/contain no-repeat;
+          mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg>") center/contain no-repeat;
+}
+#edit-profile-open{
+  background:var(--surface-2) !important;
+  border:1px solid var(--line) !important;
+  border-radius:var(--r-lg) !important;
+  padding:.75rem !important;
+  width:100%;
+}
+#edit-profile-open .avatar{ width:48px; height:48px; font-size:1.15rem; }
+
+/* settings rows */
+.set-list{ background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-lg); }
+.set-row{ padding:.8rem .95rem; border-bottom:1px solid var(--line); }
+.set-row:last-child{ border-bottom:0; }
+.switch{ background:rgba(255,255,255,.12); border:1px solid var(--line-2); }
+.switch[aria-checked="true"]{ background:linear-gradient(180deg,#CE6037,#AE4622); border-color:transparent; }
+
+/* ---------- 14. gifts, seats, chips ---------- */
+.gift-grid button{
+  background:var(--surface-2); border:1px solid var(--line);
+  border-radius:var(--r-md); min-height:88px;
+  transition:transform .1s var(--ease), border-color .15s var(--ease);
+}
+.gift-grid button:hover{ border-color:var(--line-2); }
+.gift-grid button[aria-pressed="true"]{ border-color:var(--accent); box-shadow:0 0 0 3px var(--ring); }
+.seat{
+  border:1px dashed var(--line-2); border-radius:var(--r-lg);
+  background:rgba(255,255,255,.015);
+}
+.seat.taken{ border-style:solid; background:linear-gradient(180deg, var(--surface-2), var(--surface)); }
+.seat.hl{ box-shadow:0 0 0 2px var(--accent), 0 8px 20px rgba(178,70,30,.2); }
+
+/* ---------- 15. empty states ---------- */
+.empty{
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  gap:.55rem; padding:1.6rem 1.1rem; margin:.55rem 0;
+  border-radius:var(--r-lg);
+  border:1px dashed var(--line-2);
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(194,86,47,.10), transparent 68%),
+    rgba(255,255,255,.012);
+}
+html.light .empty{
+  background:radial-gradient(120% 100% at 50% 0%, rgba(194,86,47,.07), transparent 68%), #FDFBF7;
+}
+.empty-ico{
+  width:56px; height:56px; border-radius:50%;
+  display:grid; place-items:center;
+  background:linear-gradient(160deg, var(--surface-3), var(--surface-2));
+  border:1px solid var(--line-2);
+  color:var(--accent-soft);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.empty-ico svg{ width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.empty-title{ font-size:.98rem; font-weight:600; color:var(--text); margin:0; line-height:1.5; }
+.empty-hint{ font-size:.84rem; color:var(--muted); margin:0; line-height:1.65; max-width:30ch; }
+.empty-act{
+  margin-top:.45rem; min-height:44px; padding:.5rem 1.15rem;
+  border-radius:12px; font-size:.88rem; font-weight:600;
+  background:var(--surface-3); color:var(--text);
+  border:1px solid var(--line-2); box-shadow:none;
+}
+.empty-act:hover{ background:var(--surface-2); }
+.empty.compact{ padding:1.1rem .85rem; }
+.empty.compact .empty-ico{ width:46px; height:46px; }
+.empty.compact .empty-ico svg{ width:22px; height:22px; }
+.empty.compact .empty-title{ font-size:.92rem; }
+/* a lone muted paragraph that JS could not upgrade still reads as an empty state */
+.card > p.sub:only-child{ text-align:center; padding:1.2rem 0; }
+
+/* ---------- 16. daily check-in dialog ---------- */
+.ci-overlay{ background:rgba(8,6,5,.66) !important; backdrop-filter:blur(8px); }
+.ci-card{
+  max-width:24rem !important;
+  border-radius:var(--r-xl) !important;
+  box-shadow:var(--shadow-2) !important;
+}
+.ci-card h2{ text-align:center; font-size:1.12rem; }
+.ci-table table{
+  border-collapse:separate !important; border-spacing:6px !important;
+  margin:.55rem 0 .8rem !important;
+}
+.ci-table th, .ci-table td{
+  border:0 !important; border-radius:12px;
+  background:var(--surface-2);
+  padding:.52rem .15rem !important;
+  font-size:.86rem; font-variant-numeric:tabular-nums;
+}
+.ci-table thead th{
+  background:transparent !important; color:var(--muted);
+  font-size:.7rem !important; font-weight:500; padding:.1rem .15rem .25rem !important;
+}
+.ci-table tbody th{
+  background:transparent !important; color:var(--muted);
+  font-size:.76rem !important; font-weight:500; text-align:start;
+  padding-inline-start:.15rem !important;
+}
+.ci-table .ci-claimed{ color:var(--ok) !important; background:rgba(79,176,124,.10) !important; }
+.ci-table .ci-current{
+  background:linear-gradient(180deg,#CE6037,#A8431F) !important;
+  color:#FFF7F1 !important; font-weight:700;
+  box-shadow:0 8px 18px rgba(178,70,30,.32);
+}
+.ci-table .ci-next{ opacity:.5; }
+
+/* ---------- 17. modals as bottom sheets ---------- */
+.modal{ background:rgba(8,6,5,.62); backdrop-filter:blur(10px); z-index:80; }
+.modal .card{
+  box-shadow:var(--shadow-2); border-radius:var(--r-xl);
+  animation:polish-pop .22s var(--ease);
+}
+@keyframes polish-pop{ from{ opacity:0; transform:translateY(10px) scale(.985); } to{ opacity:1; transform:none; } }
+@media (max-width:560px){
+  .modal{ align-items:flex-end; padding:0; }
+  .modal .card{
+    max-width:none; width:100%;
+    border-radius:var(--r-xl) var(--r-xl) 0 0;
+    padding:1.35rem 1.1rem calc(1.2rem + env(safe-area-inset-bottom));
+    animation:polish-sheet .26s var(--ease);
+  }
+  .modal .card::before{
+    content:""; display:block; width:42px; height:4px; border-radius:99px;
+    background:var(--line-2); margin:-.55rem auto .9rem;
+  }
+  .ci-overlay{ align-items:flex-end; padding:0 !important; }
+  .ci-card{
+    max-width:none !important; width:100%;
+    border-radius:var(--r-xl) var(--r-xl) 0 0 !important;
+    padding:1.35rem 1.1rem calc(1.2rem + env(safe-area-inset-bottom)) !important;
+    animation:polish-sheet .26s var(--ease);
+  }
+}
+@keyframes polish-sheet{ from{ transform:translateY(24px); opacity:.6; } to{ transform:none; opacity:1; } }
+
+/* ---------- 18. view transitions ---------- */
+main > section:not([hidden]){ animation:polish-fade .2s var(--ease); }
+@keyframes polish-fade{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:none; } }
+
+/* ---------- 19. misc ---------- */
+.status{ color:var(--accent-soft); font-size:.85rem; }
+html.light .status{ color:var(--accent); }
+.album-grid img{ border-radius:var(--r-md); border:1px solid var(--line); }
+.album-grid{ gap:.5rem; }
+.video-box{ border-radius:var(--r-lg); border-color:var(--line); }
+.logo-mark{ border-radius:16px; background:linear-gradient(135deg,#C2562F,#8E3A1C); }
+.badge{ font-variant-numeric:tabular-nums; }
+a{ color:var(--accent-soft); text-underline-offset:3px; }
+html.light a{ color:var(--accent); }
+hr{ border:0; border-top:1px solid var(--line); margin:1rem 0; }
+
+/* ---------- 20. motion & contrast preferences ---------- */
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *, *::before, *::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+}
+@media (prefers-contrast: more){
+  :root{ --muted:#CBBFAE; --line-2:rgba(245,239,230,.28); }
+  .empty{ border-style:solid; }
+}
+
+/* ---------- 21. premium pass: floating bar, rings, chips ---------- */
+nav.tabs{
+  left:.55rem; right:.55rem;
+  bottom:calc(.55rem + env(safe-area-inset-bottom));
+  border-radius:20px;
+  border:1px solid var(--line-2);
+  box-shadow:0 18px 42px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.05);
+  overflow:hidden;
+}
+html.light nav.tabs{ box-shadow:0 18px 42px rgba(26,22,17,.16), inset 0 1px 0 rgba(255,255,255,.6); }
+main{ padding-bottom:7.4rem; }
+nav.tabs button{ min-height:54px; }
+nav.tabs button{
+  font-size:.68rem; letter-spacing:0; padding-inline:.1rem;
+  white-space:nowrap; overflow:hidden;
+}
+nav.tabs button .ico{ margin-bottom:1px; }
+
+/* avatar rings in lists */
+.person .avatar, .online-row .avatar, .chat-avatar{
+  box-shadow:0 0 0 2px var(--surface), 0 0 0 3.5px rgba(201,162,39,.30);
+}
+html.light .person .avatar, html.light .online-row .avatar, html.light .chat-avatar{
+  box-shadow:0 0 0 2px var(--surface), 0 0 0 3.5px rgba(140,111,28,.28);
+}
+
+/* greeting chips + quick actions */
+.greet-row button, .greet-cards button{
+  background:var(--surface-2); border:1px solid var(--line-2);
+  border-radius:999px; min-height:40px; font-size:.85rem;
+  box-shadow:none;
+}
+.greet-row button:hover, .greet-cards button:hover{ background:var(--surface-3); }
+
+/* room + call cards read as media tiles */
+#rooms-list .post-card, #active-calls-list .post-card{
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(194,86,47,.16), transparent 62%),
+    linear-gradient(180deg, var(--surface-2), var(--surface));
+  border-color:var(--line-2);
+}
+
+/* status pills inside cards */
+.cp-chips{ display:flex; flex-wrap:wrap; gap:.3rem; margin-top:.3rem; }
+.badge, #msgs-badge, #notif-badge{
+  background:linear-gradient(180deg,#CE6037,#A8431F); color:#FFF7F1;
+  border:0; border-radius:999px; padding:.05rem .5rem; font-size:.72rem; font-weight:700;
+}
+
+/* empty-state action row spacing on small screens */
+@media (max-width:380px){
+  .empty{ padding:1.3rem .8rem; }
+  .empty-hint{ font-size:.8rem; }
+}
+
+/* ---------- 22. visual-first pass: photos, covers, slim home ---------- */
+/* posts: full-width photo, portrait crop, no more thumbnails */
+.post-card > img{
+  display:block; width:100%; height:auto;
+  aspect-ratio:4 / 5;
+  object-fit:cover;
+  border-radius:18px;
+  margin:.6rem 0 .55rem;
+  background:var(--surface-3);
+}
+@media (min-width:600px){ .post-card > img{ aspect-ratio:4 / 3; } }
+.post-card > p{ font-size:.95rem; line-height:1.7; margin:.35rem 0 .5rem; }
+
+/* rooms: cover art at the top of the card */
+#rooms-list .post-card{ padding:0; overflow:hidden; }
+#rooms-list .post-card > img{
+  max-height:none !important;
+  width:100%; height:auto; aspect-ratio:16 / 9;
+  object-fit:cover; border-radius:0; margin:0;
+  display:block;
+}
+#rooms-list .post-card > *:not(img){ margin-inline:1rem; }
+#rooms-list .post-card > b{ display:block; margin-top:.85rem; font-size:1.05rem; }
+#rooms-list .post-card > button{ width:calc(100% - 2rem) !important; margin:.5rem 1rem 1rem; }
+#rooms-list .post-card > p:last-of-type{ margin-bottom:.2rem; }
+
+/* profile: hero header with a big avatar */
+#view-profile .card{ padding:0; overflow:hidden; }
+#view-profile .card > button#profile-back{ margin:1rem 1rem 0; width:auto; }
+#profile-box{ padding:0 1.1rem 1.2rem; }
+#profile-box > .person:first-of-type{
+  position:relative; margin:0 -1.1rem 1rem; padding:2.6rem 1.1rem 1rem;
+  background:
+    radial-gradient(120% 130% at 80% -20%, rgba(194,86,47,.55), transparent 62%),
+    radial-gradient(100% 120% at 0% 120%, rgba(201,162,39,.30), transparent 60%),
+    linear-gradient(160deg, #2A1B12, #1B1510);
+  border-bottom:1px solid var(--line);
+  gap:.85rem; align-items:flex-end;
+}
+html.light #profile-box > .person:first-of-type{
+  background:
+    radial-gradient(120% 130% at 80% -20%, rgba(194,86,47,.30), transparent 62%),
+    radial-gradient(100% 120% at 0% 120%, rgba(201,162,39,.22), transparent 60%),
+    linear-gradient(160deg, #F6E9DC, #F1E7DA);
+}
+#profile-box > .person:first-of-type .avatar{
+  width:84px; height:84px; flex:0 0 84px; font-size:2rem;
+  border-radius:26px; border:2px solid rgba(255,255,255,.14);
+  box-shadow:0 10px 26px rgba(0,0,0,.35);
+}
+#profile-box > .person:first-of-type .nm{ font-size:1.15rem; font-weight:700; }
+#profile-box > p.sub{ margin:.15rem 0; }
+
+/* account header: bigger identity block */
+#edit-profile-open{ padding:1rem !important; }
+#edit-profile-open .avatar{ width:58px; height:58px; flex:0 0 58px; font-size:1.4rem; border-radius:18px; }
+
+/* home: compact greeting bar, content first */
+#view-home{ display:flex; flex-direction:column; gap:.9rem; }
+#view-home > .card{ margin-bottom:0; }
+#view-home > .card:has(#rnd-open){ order:1; padding:.85rem 1rem; display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
+#view-home > .card:has(#posts-list){ order:2; }
+#view-home > .card:has(#people-mini){ order:3; }
+#view-home > .card:not(:has(#rnd-open)):not(:has(#posts-list)):not(:has(#people-mini)){ order:4; }
+#view-home > .card:has(#rnd-open) h1{ font-size:1.02rem; font-weight:600; margin:0; flex:1 1 55%; line-height:1.5; }
+#view-home > .card:has(#rnd-open) h1 span{ color:var(--text); }
+#view-home #rnd-open{
+  width:auto !important; margin:0; min-height:40px; padding:.45rem .95rem;
+  border-radius:999px; font-size:.85rem; font-weight:600; box-shadow:none;
+  background:linear-gradient(180deg, #CE6037, #AE4622);
+}
+#view-home #rnd-choice{ flex:1 1 100%; margin-top:.5rem; }
+#view-home #rnd-choice button{ width:100% !important; margin-top:.4rem; }
+#home-announce{ flex:1 1 100%; margin:.4rem 0 0; }
+
+/* ============================================================
+   23. visual-first v6 — content first, images lead, cards breathe
+   Reference feel only (Higo/Hiyo class of apps). No copied assets.
+   ============================================================ */
+
+/* 23.1 home: feed first, invitation + leaderboard below */
+#view-home > .card:has(#posts-list){ order:1; }
+#view-home > .card:has(#people-mini){ order:2; }
+#view-home > .card:has(#lb-open){ order:3; }
+#view-home > .card:has(#rnd-open){ order:4; }
+#view-home > .card:has(#rnd-open) h1{ font-size:1rem; }
+#view-home > .card:has(#rnd-open){ padding:1rem; }
+
+/* 23.2 posts: photo first, edge to edge */
+.post-card{ display:flex; flex-direction:column; }
+.post-card:has(> img){ padding:0 !important; overflow:hidden; }
+.post-card > .person:first-child{ order:-2; }
+.post-card > img{ order:-1; width:100% !important; margin:0 !important; border-radius:0 !important;
+  aspect-ratio:4 / 5; object-fit:cover; display:block; background:var(--surface-2); }
+.post-card:has(> img) > .person:first-child{ margin:0 1rem; padding-top:.85rem; }
+.post-card:has(> img) > p{ margin:.45rem 1rem .2rem; }
+.post-card:has(> img) > .person:last-child{ order:2; margin:.55rem 1rem .9rem; padding-top:0; border-top:0; }
+.post-card:has(> img) > p{ order:1; }
+.post-card > .person:first-child .avatar{ width:42px; height:42px; flex:0 0 42px; border-radius:14px; font-size:1.15rem; }
+.post-card > .person:first-child .nm{ font-size:.92rem; font-weight:600; }
+
+/* 23.3 rooms: cover-led cards, quiet CTA */
+#rooms-list{ display:flex; flex-direction:column; gap:.9rem; }
+#rooms-list .post-card{ border-radius:var(--r-xl); background:var(--surface); }
+#rooms-list .post-card > img{ aspect-ratio:16 / 9; border-radius:0; }
+#rooms-list .post-card > b{ display:flex; align-items:center; gap:.45rem; font-size:1.05rem; font-weight:700; margin:.85rem 1rem .1rem; }
+#rooms-list .post-card > p.sub{ margin:.05rem 1rem; color:var(--muted); font-size:.82rem; }
+#rooms-list .post-card > button{
+  width:auto !important; align-self:flex-end; margin:.6rem 1rem 1rem !important;
+  padding:.5rem 1.15rem; border-radius:999px; font-size:.85rem; font-weight:600; min-height:38px;
+}
+#rooms-list .post-card:not(:has(img)){
+  background:linear-gradient(140deg, #2A2019, #362619 55%, #2A2019);
+  border:1px solid var(--line);
+}
+html.light #rooms-list .post-card:not(:has(img)){
+  background:linear-gradient(140deg, #FDF6EE, #F6E7D6 55%, #FDF6EE);
+}
+
+/* 23.4 profile: hero row that reads as a card, avatar left, stats under the name */
+#profile-box > .person:first-of-type{
+  display:flex !important; align-items:center; gap:1rem;
+  padding:1.1rem 1rem; margin:0 0 .35rem; border-radius:var(--r-xl);
+  background:linear-gradient(140deg, #33241A, #4A2E1D 60%, #2A1D15);
+  border:1px solid var(--line); overflow:visible;
+}
+html.light #profile-box > .person:first-of-type{
+  background:linear-gradient(140deg, #FFF3E6, #FBE3CC 60%, #FFF6EC);
+}
+#profile-box > .person:first-of-type .avatar{
+  width:92px; height:92px; flex:0 0 92px; font-size:2.3rem; border-radius:30px;
+  border:2px solid rgba(255,255,255,.16); background:rgba(0,0,0,.22);
+}
+html.light #profile-box > .person:first-of-type .avatar{ background:#fff; border-color:rgba(26,22,17,.08); }
+#profile-box > .person:first-of-type .nm{
+  font-size:1.22rem; font-weight:700; line-height:1.45; text-align:start; flex:1 1 auto;
+}
+#profile-box > p.sub{ margin:.1rem .2rem; font-size:.84rem; }
+#profile-box > h2{ margin-top:1rem; }
+
+/* ---------- 24. identity: photo avatars, credit unit, gender gate ---------- */
+.avatar.has-photo, .chat-avatar.has-photo, .seat-avatar.has-photo{
+  overflow:hidden; padding:0 !important; background:var(--surface-2);
+  display:flex; align-items:center; justify-content:center;
+}
+.avatar .av-img, .chat-avatar .av-img{
+  width:100%; height:100%; object-fit:cover; object-position:center; display:block; border-radius:inherit;
+}
+.credit-unit{ display:inline-flex; align-items:center; gap:.28rem; }
+.credit-ic{ display:inline-flex; align-items:center; }
+.credit-ic svg{ width:1.05em; height:1.05em; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; vertical-align:-.14em; opacity:.9; }
+.credit-lb{ font-weight:600; }
+
+.gender-gate{ position:fixed; inset:0; background:rgba(0,0,0,.66); display:flex; align-items:center; justify-content:center; padding:1.2rem; z-index:9999; }
+.gg-box{ background:var(--surface); border:1px solid var(--line-2); border-radius:var(--r-xl); padding:1.25rem; width:100%; max-width:420px; display:flex; flex-direction:column; gap:.6rem; box-shadow:var(--shadow-2); }
+.gg-box h2{ margin:0; font-size:1.15rem; }
+.gg-box .sub{ margin:0 0 .3rem; }
+.gg-box button{ min-height:48px; border-radius:14px; font-weight:700; }
+.gg-msg{ min-height:1.1rem; color:var(--accent-soft); }
+
+/* profile hero alignment with photo avatar */
+#profile-box > .person:first-of-type{ align-items:flex-start; }
+#profile-box > .person:first-of-type .nm{ padding-top:.35rem; }
+#profile-box .av-edit{ margin-top:.2rem; }
+#profile-box .av-msg{ min-height:1.1rem; color:var(--accent-soft); }
+
+/* 25. profile hero actions + full chat name */
+.av-actions{ display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.55rem; }
+.av-actions > button{ flex:1 1 auto; width:auto; }
+.chat-names b{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.25; }
+
+/* 26. level badges as icons, gender icon, voice player */
+.lvl-badges{ display:inline-flex; gap:3px; vertical-align:-2px; }
+.lvl-badge{ display:inline-flex; width:14px; height:14px; color:var(--gold,#c9a227); }
+.lvl-badge svg{ width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; }
+.gender-wrap{ display:inline-flex; margin-inline-start:4px; vertical-align:-2px; opacity:.85; }
+.gender-ic{ display:inline-flex; width:14px; height:14px; }
+.gender-ic svg{ width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+.voice-msg{ display:flex; align-items:center; gap:.5rem; min-width:190px; }
+.voice-btn{ width:34px; height:34px; min-width:34px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:var(--accent); color:#fff; border:0; }
+.voice-btn svg{ width:16px; height:16px; fill:currentColor; }
+.voice-btn.playing svg{ fill:currentColor; }
+.voice-bar{ flex:1; height:5px; border-radius:999px; background:rgba(255,255,255,.25); overflow:hidden; min-width:80px; }
+.voice-fill{ display:block; height:100%; width:0%; background:currentColor; opacity:.85; }
+.voice-time{ font-size:.72rem; opacity:.8; font-variant-numeric:tabular-nums; min-width:34px; text-align:end; }
+
+/* own-message bubbles keep their accent background in the light theme */
+html.light .m.mine{
+  background:linear-gradient(160deg, #C9582F, #A8431F);
+  border-color:rgba(255,255,255,.12);
+  color:#FFF7F1;
+}
+html.light .m.mine small{ color:#FFF7F1; opacity:.8; }
+
+/* --- المحادثة شاشة كاملة: شريط التبويبات يختفي والشات ياخد الشاشة --- */
+body.chat-full nav.tabs{ display:none !important; }
+body.chat-full main{ padding:0 !important; max-width:none !important; }
+body.chat-full #chat-box{
+  position:fixed; inset:0; z-index:60; margin:0;
+  border-radius:0; border:0; height:100dvh; max-height:100dvh;
+  display:flex; flex-direction:column; background:var(--card);
+  padding:0; overflow:hidden;
+}
+body.chat-full #chat-box #list{ max-height:none; flex:1; overflow-y:auto; padding-inline:.9rem; }
+body.chat-full #chat-box #chat-top{ position:sticky; top:0; z-index:2; background:var(--card); padding:.55rem .9rem; }
+body.chat-full #chat-box #chat-top #chat-back{ width:auto; min-width:0; height:40px; padding:0 .8rem; gap:.35rem; display:inline-flex; align-items:center; justify-content:center; }
+body.chat-full #chat-box .composer, body.chat-full #chat-box .dm-actions-bar, body.chat-full #chat-box .greet-row{ padding-inline:.9rem; }
+body.chat-full #chat-box #chat-status{ padding-inline:.9rem; }
+
+/* --- الشاشات الجانبية: شاشة كاملة بدون تبويبات --- */
+body.sub-full nav.tabs{ display:none !important; }
+body.sub-full main{ padding:0 !important; max-width:none !important; }
+body.sub-full main > section[id^='view-']:not(.root-view){
+  position:fixed; inset:0; z-index:55; margin:0 auto; max-width:34rem;
+  width:100%; height:100dvh; overflow-y:auto; background:var(--bg);
+  border-radius:0; padding:.9rem 1rem 2rem; box-sizing:border-box;
+}
+.side-back{
+  position:fixed; top:.6rem; inset-inline-start:.6rem; z-index:70;
+  display:none; align-items:center; gap:.3rem; min-height:44px;
+  padding:.35rem .9rem; border-radius:999px; border:1px solid var(--card-border);
+  background:var(--card); color:var(--text); font-size:.9rem; box-shadow:0 6px 18px rgba(0,0,0,.18);
+}
+.side-back svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+body.sub-full .side-back:not([hidden]){ display:inline-flex; }
+.side-back:not(.solo){ display:none !important; }
+body.chat-full #chat-box{ max-width:34rem; margin-inline:auto; }
+
+/* --- جدول مكافآت الحضور داخل صفحة المهام: حدود واضحة ومحاذاة مضبوطة --- */
+.ci-table table{ width:100%; border-collapse:collapse; table-layout:fixed; margin:.4rem 0 .2rem; }
+.ci-table th, .ci-table td{ border:1px solid var(--card-border) !important; padding:.45rem .15rem; font-size:.8rem; text-align:center; }
+.ci-table th[scope="row"], .ci-table th[scope="col"]:first-child{ width:4.6rem; font-size:.72rem; color:var(--muted); font-weight:600; }
+.ci-table .ci-current{ background:var(--accent) !important; color:var(--accent-ink) !important; font-weight:700; }
+.ci-table .ci-claimed{ opacity:.55; }
+.ci-table .ci-next{ opacity:.4; }
+
+
+/* wide screens: keep the account panel in a readable column */
+@media (min-width: 900px) {
+  #view-account > .card { max-width: 620px; margin-inline: auto; }
+}
+
+/* ---------- side screens: hide the bottom tab bar, leave room under the last card ---------- */
+body:has(#view-tasks:not([hidden])) nav.tabs,
+body:has(#view-levels:not([hidden])) nav.tabs,
+body:has(#view-host:not([hidden])) nav.tabs,
+body:has(#view-settings:not([hidden])) nav.tabs,
+body:has(#view-agency:not([hidden])) nav.tabs,
+body:has(#view-admin:not([hidden])) nav.tabs,
+body:has(#view-followers:not([hidden])) nav.tabs,
+body:has(#view-visitors:not([hidden])) nav.tabs { display:none !important; }
+
+body:has(#view-tasks:not([hidden])) #view-tasks,
+body:has(#view-levels:not([hidden])) #view-levels,
+body:has(#view-host:not([hidden])) #view-host,
+body:has(#view-settings:not([hidden])) #view-settings,
+body:has(#view-agency:not([hidden])) #view-agency { padding-bottom:28px; }
+
+/* --- سهم الرجوع في الهيدر لكل شاشة جانبية --- */
+.hdr-back{
+  position:fixed; top:.5rem; inset-inline-start:.6rem; inset-inline-end:auto; z-index:120;
+  display:inline-flex; align-items:center; gap:.3rem; min-height:40px;
+  padding:.3rem .85rem; border-radius:999px; border:1px solid var(--card-border);
+  background:var(--card); color:var(--text); font-size:.9rem; font-weight:600;
+  box-shadow:0 6px 18px rgba(0,0,0,.18); cursor:pointer;
+}
+.hdr-back svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+body.sub-full header.bar .badge{ display:none !important; }
+body.sub-full .side-back{ display:none !important; }
+
+/* الشاشات الجانبية: مساحة فوق عشان الكارت ميلزقش تحت الهيدر */
+body.sub-full main > section[id^='view-']:not(.root-view){ padding-top:4.4rem; }
+/* HDRBACK-RIGHT */
+body.sub-full .hdr-back{ inset-inline-start:.6rem; inset-inline-end:auto; }
+body.sub-full header.bar{ padding-inline-start:6.6rem; }
+
+/* ---------- 25. سطح المكتب: شريط تنقل جانبي وعمود أوسع (1280+) ---------- */
+@media (min-width:1024px){
+  nav.tabs{
+    position:fixed; top:0; bottom:0; left:auto; right:0; width:15rem;
+    display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start;
+    gap:.25rem; padding:1.1rem .7rem; border-radius:0; border:0;
+    border-inline-start:1px solid var(--line); box-shadow:none; overflow:visible;
+    background:var(--card);
+  }
+  nav.tabs button{ flex:0 0 auto; flex-direction:row; justify-content:flex-start; gap:.65rem;
+    min-height:48px; font-size:.95rem; border-radius:12px; padding-inline:.85rem; }
+  nav.tabs button .ico{ margin:0; width:1.25rem; height:1.25rem; }
+  header.bar{ padding-inline-start:16rem; }
+  main{ max-width:none; margin:0; padding:1.2rem 2rem 2.5rem; padding-inline-start:17.6rem; }
+  main > section[id^='view-']{ max-width:46rem; margin-inline:auto; }
+}
+
+/* ---------- 26. الوضع الفاتح: فقاعات وصندوق المحادثة ---------- */
+html.light .m{ background:var(--surface2); border:1px solid var(--card-border); color:var(--text); }
+html.light .m.mine{ background:var(--accent); color:var(--accent-ink); border-color:transparent; }
+@media (min-width:1024px){
+  body.chat-full #chat-box{ background:var(--card); border-inline-start:1px solid var(--line); }
+}
+
+/* ---------- 27. صورة المنشور في الرئيسية: حد أقصى للارتفاع ---------- */
+#view-home .post-card > img{ max-height:60vh; object-fit:cover; }
+
+/* ---------- 28. سطح المكتب: شاشة المحادثة بشريط جانبي وقائمة محادثات ---------- */
+@media (min-width:1024px){
+  body.chat-full nav.tabs{ display:flex !important; }
+  body.chat-full main{ padding:0 !important; }
+  body.chat-full #convo-list{
+    display:block !important; position:fixed; top:0; bottom:0; right:15rem; left:auto;
+    width:20rem; margin:0; border-radius:0; border:0;
+    border-inline-start:1px solid var(--line); background:var(--card);
+    overflow-y:auto; z-index:61; padding:.9rem .7rem;
+  }
+  body.chat-full #chat-box{
+    position:fixed; top:0; bottom:0; left:0; right:35rem; margin:0;
+    max-width:none; width:auto; height:100dvh; max-height:100dvh;
+    border-radius:0; border:0; border-inline-start:1px solid var(--line);
+    background:var(--card); display:flex; flex-direction:column;
+  }
+}
+
+/* ---------- 29. مسافة سفلية للفيد عشان الكابشن ميلزقش تحت شريط التنقل ---------- */
+#view-home{ padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width:1024px){ #view-home{ padding-bottom: 2.5rem; } }
+
+/* ---------- 30. صفوف الإعدادات تبدو قابلة للضغط + منع شريط التمرير المزدوج ---------- */
+#view-settings .set-entry{ display:flex; align-items:center; justify-content:space-between; gap:.6rem; text-align:start; }
+#view-settings .set-entry::after{ content:"‹"; transform:scaleX(-1); font-size:1.15rem; line-height:1; opacity:.5; margin-inline-start:auto; }
+body.sub-full{ overflow:hidden; }
+
+/* ---------- 31. الشاشات الجانبية: خلفية موحّدة وزرار رجوع جنب الكارت ---------- */
+body.sub-full main > section[id^="view-"]:not(.root-view){ background:transparent; }
+@media (min-width:1024px){
+  body.sub-full .hdr-back{ right: calc(50% - 17rem + .9rem); left:auto; top:1.2rem; }
+}
+
+/* ---------- 32. سهم صفوف لوحة الإدارة: نفس الاتجاه، بيلف لتحت بس ---------- */
+#view-admin .acc-t[aria-expanded="true"]::after{ transform: none; }
+
+/* ---------- 33. كروت الغرف: مسافات أضيق ---------- */
+#view-rooms .post-card{ gap:.1rem; margin-bottom:.7rem; }
+#view-rooms .post-card p.sub{ margin:0 .2rem; line-height:1.5; }
+#view-rooms .post-card button{ margin-block:.45rem 0; }
+#view-rooms .post-card > div:first-child{ margin-bottom:.2rem; }
+
+/* ---------- 34. شاشة المكالمات: توسيط الكارت في المساحة ---------- */
+#view-calls{ display:flex; flex-direction:column; justify-content:center; min-height:calc(100dvh - 210px); }
+
+/* ---------- 35. قائمة الغرف: مسافات منتظمة ومساحة تحت آخر كارت ---------- */
+#view-rooms{ padding-bottom:calc(92px + env(safe-area-inset-bottom, 0px)); }
+#view-rooms .post-card{ margin-top:0; }
+
+/* ---------- 36. صورة أول منشور في الرئيسية: ارتفاع أقصر ---------- */
+#view-home .post-card > img{ max-height:38vh; }
+
+/* ---------- 37. كروت الغرف من غير صورة: أيقونة افتراضية في نفس مكان الصورة ---------- */
+#view-rooms .post-card:not(:has(img))::before{
+  content:"";
+  flex:0 0 auto;
+  width:40px; height:40px; border-radius:50%;
+  border:1px solid var(--card-border);
+  background:var(--surface2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16v9H9l-5 4z'/%3E%3C/svg%3E") center/22px 22px no-repeat;
+  display:block;
+}
+
+/* ---------- 37. كروت الغرف من غير صورة: أيقونة افتراضية في نفس مكان الصورة ---------- */
+#view-rooms .post-card:not(:has(img))::before{
+  content:"";
+  flex:0 0 auto;
+  width:40px; height:40px; border-radius:50%;
+  border:1px solid var(--card-border);
+  background:var(--surface2);
+  -webkit-mask:none;
+  display:block;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16v9H9l-5 4z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:center; background-size:22px 22px;
+}
+
+/* ---------- 34. كروت الغرف في صف واحد: الزر جنب النص مش تحته ---------- */
+#view-rooms .post-card{ display:grid; grid-template-columns:auto 1fr; column-gap:.85rem; align-items:center; margin-bottom:.7rem; }
+#view-rooms .post-card > div:first-child{ grid-column:1 / -1; }
+#view-rooms .post-card > button{ grid-column:1; grid-row:2 / span 4; align-self:center; margin:0; }
+#view-rooms .post-card > p{ grid-column:2; margin:0 .2rem; }
+
+/* ---------- 35. شاشة إنشاء غرفة: محاذاة خانة المقاعد و«من يمكنه الدخول» ---------- */
+#room-create-box .set-row{ display:grid; grid-template-columns:10.5rem minmax(0,1fr); align-items:center; column-gap:.7rem; }
+#room-create-box .set-lbl{ white-space:nowrap; }
+#room-create-box .set-row select{ width:100%; }
+#room-create-box .set-row input[type="number"]{ width:100%; max-width:9rem; justify-self:start; }
+
+/* ---------- 24. mobile fixes: rooms list spacing + messages tabs ---------- */
+/* rooms: space above the first card, and inside photo-less cards */
+#rooms-list{ margin-top:.9rem; }
+#rooms-list .post-card > div:first-child{ margin-top:.85rem; }
+#rooms-list .post-card > p.sub{ text-wrap:balance; }
+/* messages: one clean tab, and the lobby row matches the card width */
+#view-messages .subtabs{ background:transparent; border:0; padding:0; }
+#view-messages .subtabs button{ box-shadow:none; border:1px solid var(--line); background:var(--surface); border-radius:12px; }
+#view-messages #convo-list > button.person:first-child{ margin-inline:0; width:100%; }
+
+/* ---------- 25. hide the page scrollbar on phones (RTL draws it on the left edge) + tidy admin stats ---------- */
+@media (max-width:900px){ html{ scrollbar-width:none; } html::-webkit-scrollbar{ width:0; height:0; } }
+#admin-stats{ text-wrap:balance; line-height:1.9; }
+
+/* ---------- 26. hide the page scrollbar indicator on phones (RTL draws it on the left edge) ---------- */
+@media (max-width:900px){ html{ scrollbar-color:transparent transparent; } }
+
+/* 27. شريط التمرير على الموبايل: إخفاء الشريط الجانبي */
+@media (max-width:900px){
+  html, html.light, html.dark { scrollbar-color: transparent transparent; scrollbar-width: none; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { width:0; height:0; }
+}
+
+/* 28. زر رجوع مكرر داخل صفحة العضو: يبقى الزر العائم فقط */
+#view-profile .card > button#profile-back{ position:absolute !important; width:1px !important; height:1px !important; margin:0 !important; padding:0 !important; overflow:hidden !important; opacity:0 !important; pointer-events:none !important; border:0 !important; }
+
+/* ---------- 37b. إلغاء أيقونة الغرف الافتراضية (رجوع) ---------- */
+#view-rooms .post-card:not(:has(img))::before{ content:none !important; display:none !important; background:none !important; border:0 !important; width:0 !important; height:0 !important; }
+
+/* ---------- 38. أيقونة الغرفة الافتراضية: نفس مقاس صورة الغرفة ومكانها ---------- */
+/* 29. إخفاء أزرار الرجوع المكررة داخل البطاقات: يبقى الزر العائم */
+#view-album #album-back, #view-agency #agency-back, #view-host #host-back{ position:absolute !important; width:1px !important; height:1px !important; margin:0 !important; padding:0 !important; overflow:hidden !important; opacity:0 !important; pointer-events:none !important; border:0 !important; }
+
+/* ---------- 37b. إلغاء أيقونة الغرف الافتراضية (رجوع) ---------- */
+#view-rooms .post-card:not(:has(img))::before{ content:none !important; display:none !important; background:none !important; border:0 !important; width:0 !important; height:0 !important; }
+
+/* ---------- 38. أيقونة الغرفة الافتراضية: نفس مقاس صورة الغرفة ومكانها ---------- */
+#view-edit-profile button[data-go="account"]{ display:none !important; }
+
+/* 30. إخفاء أزرار الرجوع المكررة 2 داخل البطاقات: يبقى الزر العائم */
+#view-album #album-back, #view-agency #agency-back, #view-host #host-back, #view-edit-profile #ep-back{ display:block !important; position:absolute !important; width:1px !important; height:1px !important; margin:0 !important; padding:0 !important; overflow:hidden !important; opacity:0 !important; pointer-events:none !important; border:0 !important; }
+
+/* ---------- 37b. إلغاء أيقونة الغرف الافتراضية (رجوع) ---------- */
+#view-rooms .post-card:not(:has(img))::before{ content:none !important; display:none !important; background:none !important; border:0 !important; width:0 !important; height:0 !important; }
+
+/* ---------- 38. أيقونة الغرفة الافتراضية: نفس مقاس صورة الغرفة ومكانها ---------- */
+/* 31. إخفاء أزرار الرجوع المكررة 3 داخل البطاقات: يبقى الزر العائم */
+#view-album #album-back, #view-agency #agency-back, #view-host #host-back, #view-edit-profile #ep-back, #view-settings #set-back:not([hidden]){ display:block !important; position:absolute !important; width:1px !important; height:1px !important; margin:0 !important; padding:0 !important; overflow:hidden !important; opacity:0 !important; pointer-events:none !important; border:0 !important; }
+
+/* ---------- 37b. إلغاء أيقونة الغرف الافتراضية (رجوع) ---------- */
+#view-rooms .post-card:not(:has(img))::before{ content:none !important; display:none !important; background:none !important; border:0 !important; width:0 !important; height:0 !important; }
+
+/* ---------- 38. أيقونة الغرفة الافتراضية: نفس مقاس صورة الغرفة ومكانها ---------- */
+
+/* 38. room placeholder icon for rooms without a picture */
+.room-ph{ width:44px; height:44px; flex:0 0 44px; border-radius:50%; border:1px solid var(--card-border); background:var(--surface2); display:inline-flex; align-items:center; justify-content:center; color:inherit; opacity:.6; }
+.room-ph svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; }
+
+/* 39. level badge inside the account levels box */
+#acc-levels .lvl-badge-inline{ width:15px; height:15px; vertical-align:-3px; margin-inline-end:3px; }
+
+/* 40. admin screen: stop scrolled content from bleeding through the fixed header */
+body:has(#view-admin:not([hidden])) header.bar{ background:var(--bg); backdrop-filter:none; -webkit-backdrop-filter:none; }
+body:has(#view-admin:not([hidden])) #view-admin{ z-index:4; }
+
+/* 41. danger tier: red outline for actions that end or remove something.
+   Solid red stays only for irreversible loss (deleting the account). */
+button.danger-soft, .btn.danger-soft{ background:transparent; color:var(--danger); border:1px solid var(--danger); box-shadow:none; }
+button.danger-soft:hover, .btn.danger-soft:hover{ background:rgba(210,85,80,.12); }
+html.light button.danger-soft{ background:transparent; }
+button.quiet, .btn.quiet{ background:transparent; border-color:transparent; color:var(--muted); box-shadow:none; }
+button.quiet:hover{ background:var(--surface-2); }
+
+/* ---------- 34. زر الإبلاغ هادي جوه كروت المنشورات ---------- */
+.post-card .danger-soft{ background:transparent; border:0; box-shadow:none; color:var(--muted); padding:.4rem .55rem; }
+.post-card .danger-soft:hover{ background:transparent; color:var(--muted); text-decoration:underline; }
+.post-card .danger-soft:active{ color:var(--danger); }
+.post-card .danger-soft .ic svg{ stroke:currentColor; }
+
+
+
+
+
+/* ============================================================
+   ==== HAZEM-REDESIGN-V1 ====
+   الهوية البصرية الجديدة لتطبيق تواصل (SoMatch / SUGO / Yalla).
+   تصميم فقط: لا تغيير في أي معرّف ID أو كلاس أو منطق أو اتصال بقاعدة البيانات.
+   ============================================================ */
+
+/* ---------- R1. التوكنز: الوضع الداكن (الافتراضي) ---------- */
+:root{
+  --bg:#0D0B1A; --bg2:#141033;
+  --surface:#17142B; --surface2:#1E1A36; --surface-2:#1E1A36; --surface-3:#262145;
+  --card:#17142B; --card2:#1E1A36;
+  --card-border:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16);
+  --accent:#8B5CF6; --accent2:#EC4899; --accent-ink:#FFFFFF; --accent-soft:#C4B5FD;
+  --gold:#F5C451; --ok:#34D399; --warn:#FBBF24; --danger:#FB7185;
+  --text:#F5F3FF; --muted:#A9A3C4;
+  --ring:rgba(139,92,246,.30);
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 14px 34px rgba(0,0,0,.42);
+  --shadow-1:inset 0 1px 0 rgba(255,255,255,.06), 0 10px 28px rgba(0,0,0,.38);
+  --shadow-2:0 24px 60px rgba(0,0,0,.55);
+  --grad-main:linear-gradient(135deg,#8B5CF6,#EC4899);
+  --grad-room:linear-gradient(135deg,#3B82F6,#06B6D4);
+  --grad-gift:linear-gradient(135deg,#F59E0B,#EC4899);
+  --glass:rgba(23,20,43,.80);
+  --r-xl:20px; --r-lg:18px; --r-md:14px; --r-sm:10px;
+}
+
+/* ---------- R2. الوضع الفاتح ---------- */
+html.light{
+  --bg:#F5F7FB; --bg2:#E9EEF9;
+  --surface:#FFFFFF; --surface2:#F4F6FC; --surface-2:#F4F6FC; --surface-3:#EAEEF8;
+  --card:#FFFFFF; --card2:#F7F9FE;
+  --card-border:rgba(17,21,40,.09);
+  --line:rgba(17,21,40,.09); --line-2:rgba(17,21,40,.15);
+  --accent:#7C3AED; --accent2:#DB2777; --accent-ink:#FFFFFF; --accent-soft:#6D28D9;
+  --gold:#B45309; --ok:#059669; --warn:#B45309; --danger:#E11D48;
+  --text:#111528; --muted:#5B6478;
+  --ring:rgba(124,58,237,.22);
+  --shadow:0 1px 2px rgba(17,21,40,.05), 0 10px 26px rgba(17,21,40,.08);
+  --shadow-1:0 1px 2px rgba(17,21,40,.05), 0 10px 26px rgba(17,21,40,.08);
+  --shadow-2:0 24px 60px rgba(17,21,40,.16);
+  --glass:rgba(255,255,255,.88);
+}
+
+/* ---------- R3. خلفية الصفحة ---------- */
+body{
+  background-color:var(--bg) !important;
+  background-image:
+    radial-gradient(90% 45% at 100% -8%, rgba(139,92,246,.30), transparent 62%),
+    radial-gradient(80% 42% at -10% 102%, rgba(236,72,153,.18), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 58%, var(--bg) 100%) !important;
+}
+html.light body{
+  background-image:
+    radial-gradient(90% 45% at 100% -8%, rgba(139,92,246,.16), transparent 62%),
+    radial-gradient(80% 42% at -10% 102%, rgba(236,72,153,.12), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%) !important;
+}
+
+/* ---------- R4. البطاقات والأسطح ---------- */
+.card{
+  background-image:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 46%);
+  background-color:var(--card);
+  border:1px solid var(--card-border);
+  border-radius:var(--r-xl);
+  box-shadow:var(--shadow-1);
+}
+html.light .card{
+  background-image:none; background-color:var(--card);
+  border-color:var(--card-border); box-shadow:var(--shadow);
+}
+#view-home > .card:first-child{
+  background-image:
+    radial-gradient(140% 120% at 100% 0%, rgba(139,92,246,.34), transparent 60%),
+    radial-gradient(90% 80% at 0% 100%, rgba(236,72,153,.18), transparent 62%);
+  background-color:var(--card);
+  border-color:rgba(139,92,246,.28);
+}
+html.light #view-home > .card:first-child{
+  background-image:
+    radial-gradient(140% 120% at 100% 0%, rgba(139,92,246,.14), transparent 60%),
+    radial-gradient(90% 80% at 0% 100%, rgba(236,72,153,.10), transparent 62%);
+  border-color:rgba(139,92,246,.18);
+}
+header.bar{
+  background:rgba(13,11,26,.72);
+  border-bottom:1px solid var(--card-border);
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+}
+html.light header.bar{ background:rgba(255,255,255,.86); }
+
+/* ---------- R5. الأزرار ---------- */
+button, .btn{
+  background-image:var(--grad-main);
+  background-color:#8B5CF6;
+  color:#fff;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:var(--r-md);
+  box-shadow:0 8px 22px rgba(139,92,246,.30), inset 0 1px 0 rgba(255,255,255,.20);
+}
+button.secondary, .btn.secondary{
+  background-image:none; background-color:var(--surface-2);
+  color:var(--text); border:1px solid var(--line-2); box-shadow:none;
+}
+button.danger, .btn.danger{ background-image:linear-gradient(135deg,#F43F5E,#BE123C); color:#fff; }
+button.danger-soft{
+  background-image:none; background-color:rgba(251,113,133,.12);
+  border:1px solid rgba(251,113,133,.38); color:var(--danger); box-shadow:none;
+}
+html.light button.danger-soft{ background-color:rgba(225,29,72,.08); border-color:rgba(225,29,72,.30); }
+:focus-visible{ outline:2px solid var(--accent-soft); outline-offset:2px; }
+
+/* عناصر تحكم لا تأخذ التدرّج: التبويبات، الأيقونات، الشبكات */
+nav.tabs button, .subtabs button, [role="tab"], .iconbtn, .filter-btn,
+.gift-grid button, .greet-cards button, .greet-row button, .reply-mini, .file-btn, .knob{
+  background-image:none; box-shadow:none; color:var(--text);
+}
+.iconbtn{ background-color:var(--surface-2); border:1px solid var(--line-2); }
+.filter-btn{ background-color:var(--surface-2); border:1px solid var(--line-2); color:var(--muted); }
+.filter-btn[aria-pressed="true"]{ background-image:var(--grad-main); color:#fff; border-color:transparent; }
+.subtabs button[aria-selected="true"]{ background-image:var(--grad-main); color:#fff; border-color:transparent; }
+
+/* ---------- R6. الحقول ---------- */
+input, select, textarea{
+  background-color:var(--surface-2); border:1px solid var(--line-2);
+  border-radius:var(--r-md); color:var(--text);
+}
+input::placeholder, textarea::placeholder{ color:var(--muted); }
+html.light input, html.light select, html.light textarea{ background-color:#F4F6FC; }
+
+/* ---------- R7. شريط التنقل السفلي ---------- */
+nav.tabs{
+  background:var(--glass);
+  border:1px solid var(--card-border);
+  border-radius:22px;
+  backdrop-filter:blur(18px) saturate(150%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:0 18px 42px rgba(0,0,0,.50), inset 0 1px 0 rgba(255,255,255,.06);
+}
+html.light nav.tabs{
+  background:rgba(255,255,255,.92);
+  box-shadow:0 18px 42px rgba(17,21,40,.14), inset 0 1px 0 rgba(255,255,255,.70);
+}
+nav.tabs button{ color:var(--muted); border-radius:16px; }
+nav.tabs button.active{
+  background-image:var(--grad-main);
+  color:#fff;
+  box-shadow:0 8px 20px rgba(139,92,246,.45);
+}
+nav.tabs button.active .ico{ opacity:1; }
+nav.tabs .badge{ background-image:none; background-color:var(--danger); color:#fff; }
+
+/* ---------- R8. شاشة المطابقة: زر الرادار ---------- */
+#view-home #rnd-open{
+  background-image:var(--grad-main);
+  border-radius:999px;
+  box-shadow:0 12px 28px rgba(236,72,153,.34), inset 0 1px 0 rgba(255,255,255,.22);
+}
+#view-match #match-setup{
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+}
+#view-match #match-setup .sub{ text-align:center; }
+#view-match #match-setup .check-row{ justify-content:center; text-align:start; }
+#view-match #rnd-start{
+  position:relative; z-index:0;
+  width:min(60vw,210px); height:min(60vw,210px);
+  min-height:0; padding:0; margin:1.1rem auto .7rem;
+  border-radius:50%; border:0;
+  font-size:1.06rem; font-weight:700; color:#fff;
+  background-image:var(--grad-main);
+  box-shadow:0 18px 44px rgba(139,92,246,.45), 0 0 0 8px rgba(139,92,246,.10);
+}
+#view-match #rnd-start::before,
+#view-match #rnd-start::after{
+  content:""; position:absolute; inset:0; border-radius:50%;
+  border:2px solid rgba(236,72,153,.55);
+  animation:tw-radar 2.8s ease-out infinite;
+  pointer-events:none;
+}
+#view-match #rnd-start::after{ animation-delay:1.4s; }
+@keyframes tw-radar{
+  0%{ transform:scale(1); opacity:.70; }
+  100%{ transform:scale(1.6); opacity:0; }
+}
+#view-match #match-searching{ text-align:center; }
+#view-match #match-searching::before{
+  content:""; display:block; width:96px; height:96px; margin:.3rem auto 1rem;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(236,72,153,.45), rgba(139,92,246,.14) 58%, transparent 72%);
+  border:2px solid rgba(236,72,153,.40);
+  animation:tw-pulse 2s ease-in-out infinite;
+}
+@keyframes tw-pulse{
+  0%,100%{ transform:scale(.92); opacity:.72; }
+  50%{ transform:scale(1.06); opacity:1; }
+}
+
+/* ---------- R9. بطاقات المتصلين: شارة «متصل الآن» ---------- */
+.online-row{
+  position:relative;
+  border:1px solid var(--card-border);
+  border-radius:20px;
+  background-color:var(--card);
+  margin:.5rem 0; padding:.6rem .8rem;
+}
+.online-row:hover{ background-color:var(--surface-2); }
+.online-row .avatar{ position:relative; overflow:visible; border-radius:50%; }
+.online-row .avatar::after{
+  content:""; position:absolute; inset-block-end:-2px; inset-inline-start:-2px;
+  width:11px; height:11px; border-radius:50%;
+  background:#22C55E; box-shadow:0 0 0 2px var(--card), 0 0 10px rgba(34,197,94,.85);
+}
+
+/* ---------- R10. الغرف: شريط معلومات الغرفة ---------- */
+#view-room #room-title{
+  display:flex; align-items:center; gap:.5rem;
+  font-size:1.04rem; margin:0 0 .45rem; padding:.6rem .8rem;
+  border-radius:18px; border:1px solid rgba(59,130,246,.30);
+  background-image:var(--grad-room);
+  color:#fff;
+  box-shadow:0 10px 24px rgba(6,182,212,.20);
+}
+#view-room #room-title svg{ width:18px; height:18px; flex:0 0 18px; }
+#view-room #room-info{
+  display:inline-block; font-size:.82rem; padding:.3rem .7rem; margin:0 0 .5rem;
+  border-radius:999px; border:1px solid var(--card-border);
+  background-color:var(--surface-2); color:var(--muted);
+}
+
+/* ---------- R11. الغرف: المقاعد دوائر بإطار متدرّج ---------- */
+body #seats-grid{
+  grid-template-columns:repeat(4, minmax(0,1fr));
+  gap:.65rem; margin:.8rem 0;
+}
+@media (max-width:340px){ body #seats-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+body #seats-grid .seat{
+  min-height:0; padding:.6rem .3rem .45rem;
+  border:1px solid var(--card-border); border-radius:22px;
+  background-color:rgba(255,255,255,.025);
+}
+body #seats-grid .seat.taken{
+  border-color:rgba(139,92,246,.35);
+  background-image:linear-gradient(180deg, rgba(139,92,246,.18), rgba(23,20,43,.92));
+}
+body #seats-grid .seat .avatar{
+  width:54px; height:54px; border-radius:50%;
+  background-image:linear-gradient(150deg, #2A2450, #1B1738);
+  border:0;
+  box-shadow:0 0 0 2px rgba(139,92,246,.75), 0 0 0 5px rgba(236,72,153,.16);
+}
+body #seats-grid .seat .avatar .av-img{ border-radius:50%; }
+body #seats-grid .seat b{
+  white-space:normal; overflow:visible; text-overflow:clip;
+  font-size:.72rem; line-height:1.3; word-break:break-word;
+}
+body #seats-grid .seat.speaking{
+  border-color:rgba(236,72,153,.55);
+  animation:tw-speak 1.6s ease-in-out infinite;
+}
+@keyframes tw-speak{
+  0%,100%{ box-shadow:0 0 0 2px rgba(236,72,153,.40), 0 0 12px rgba(236,72,153,.20); }
+  50%{ box-shadow:0 0 0 3px rgba(236,72,153,.85), 0 0 24px rgba(236,72,153,.45); }
+}
+#view-room .speaking-lbl{ color:#F472B6; font-weight:700; }
+
+/* ---------- R12. الغرف: شريط التحكم الزجاجي ---------- */
+#view-room .composer{
+  position:sticky; bottom:.55rem; z-index:3;
+  display:flex; align-items:center; gap:.5rem;
+  padding:.45rem; border-radius:20px;
+  background-color:var(--glass);
+  border:1px solid var(--card-border);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  box-shadow:0 12px 30px rgba(0,0,0,.35);
+}
+html.light #view-room .composer{ box-shadow:0 12px 30px rgba(17,21,40,.12); }
+#view-room #room-gift-open{
+  background-image:var(--grad-gift);
+  color:#1A1023; font-weight:700; border:0;
+  box-shadow:0 10px 24px rgba(245,158,11,.28);
+}
+#view-room #room-leave{ margin-top:1rem; }
+
+/* ---------- R13. الشارات والمستويات ---------- */
+.badge{ border-radius:999px; }
+.lvl-badges{ display:inline-flex; align-items:center; gap:.2rem; }
+.lvl-badge{
+  display:inline-flex; align-items:center; justify-content:center;
+  border-radius:999px; padding:.05rem .35rem;
+  background-image:linear-gradient(135deg, var(--lvlc, #8B5CF6), #EC4899);
+  color:#fff;
+}
+.lvl-badge svg{ width:12px; height:12px; }
+
+/* ---------- R14. فقاعات المحادثة ---------- */
+.m{ border-radius:16px; background-color:var(--surface-2); border:1px solid var(--card-border); }
+.m.mine{ background-image:var(--grad-main); background-color:#8B5CF6; color:#fff; border-color:transparent; }
+html.light .m{ background-color:#F1F4FA; }
+
+/* ---------- R15. احترام تقليل الحركة ---------- */
+@media (prefers-reduced-motion: reduce){
+  #view-match #rnd-start::before,
+  #view-match #rnd-start::after,
+  #view-match #match-searching::before,
+  body #seats-grid .seat.speaking{
+    animation:none !important;
+  }
+  #view-match #rnd-start::before,
+  #view-match #rnd-start::after{ opacity:.45; transform:none; }
+  body #seats-grid .seat.speaking{
+    box-shadow:0 0 0 3px rgba(236,72,153,.85);
+  }
+}
+
+
+/* ---------- R16. توحيد بقايا الأسطح القديمة على الهوية الجديدة ---------- */
+.chat-avatar, .cp-avatar{ background-image:var(--grad-main); color:#fff; }
+.switch[aria-checked="true"]{ background-image:var(--grad-main); }
+html.light .switch[aria-checked="true"]{ background-image:var(--grad-main); }
+.empty{
+  background-image:radial-gradient(120% 100% at 50% 0%, rgba(139,92,246,.12), transparent 68%);
+  background-color:rgba(255,255,255,.012);
+  border-color:var(--line-2);
+}
+html.light .empty{
+  background-image:radial-gradient(120% 100% at 50% 0%, rgba(139,92,246,.08), transparent 68%);
+  background-color:#FFFFFF;
+}
+.ci-table .ci-current{
+  background-image:var(--grad-main) !important; color:#fff !important;
+  box-shadow:0 8px 18px rgba(139,92,246,.30);
+}
+.logo-mark{ background-image:var(--grad-main); }
+.badge, #msgs-badge, #notif-badge{ background-image:var(--grad-main); color:#fff; }
+#rooms-list .post-card, #active-calls-list .post-card{
+  background-image:
+    radial-gradient(120% 90% at 100% 0%, rgba(139,92,246,.22), transparent 62%),
+    linear-gradient(180deg, var(--surface-2), var(--surface));
+  background-color:var(--card);
+  border-color:var(--card-border);
+}
+#rooms-list .post-card:not(:has(img)){
+  background-image:
+    radial-gradient(120% 100% at 100% 0%, rgba(139,92,246,.24), transparent 62%),
+    linear-gradient(140deg, #1B1738, #17142B 60%, #1B1738);
+}
+html.light #rooms-list .post-card:not(:has(img)){
+  background-image:
+    radial-gradient(120% 100% at 100% 0%, rgba(139,92,246,.14), transparent 62%),
+    linear-gradient(140deg, #FFFFFF, #F3F0FF 60%, #FFFFFF);
+}
+#profile-box > .person:first-of-type{
+  background-image:
+    radial-gradient(120% 130% at 80% -20%, rgba(139,92,246,.55), transparent 62%),
+    radial-gradient(100% 120% at 0% 120%, rgba(236,72,153,.28), transparent 60%),
+    linear-gradient(160deg, #201A3C, #14112A);
+}
+html.light #profile-box > .person:first-of-type{
+  background-image:
+    radial-gradient(120% 130% at 80% -20%, rgba(139,92,246,.28), transparent 62%),
+    radial-gradient(100% 120% at 0% 120%, rgba(236,72,153,.16), transparent 60%),
+    linear-gradient(160deg, #F3F0FF, #EDEAFB);
+}
+
+
+/* ---------- R17. إخفاء شارة معلومات الغرفة الفارغة + أزرار المقاعد الفارغة ---------- */
+#view-room #room-info:empty{ display:none; }
+body #seats-grid .seat > button.secondary{ border-radius:999px; min-height:36px; padding:.25rem .8rem; }
+
+
+/* ---------- R18. مسافة سفلية في شاشة الغرفة كي لا يغطي الشريط الزجاجي آخر سطر ---------- */
+#view-room{ padding-bottom:5.5rem; }
+#view-room #room-chat-list{ scroll-padding-bottom:5rem; }
+
+
+/* ---------- R19. الرئيسية: بطاقة المطابقة في الأعلى بشكل بارز ---------- */
+body #view-home > .card:has(#rnd-open){ order:-1; }
+#view-home > .card:has(#rnd-open) h1{ font-size:1.05rem; }
+#view-home #rnd-open{ min-height:52px; padding-inline:1.4rem; font-weight:700; }
+#view-home #rnd-choice button{ border-radius:999px; }
+
+
+/* ---------- R20. شارة الرسائل فوق أيقونة الشريط السفلي ---------- */
+nav.tabs button{ position:relative; }
+nav.tabs #msgs-badge{
+  position:absolute; top:3px; inset-inline-end:calc(50% - 26px);
+  min-width:18px; height:18px; padding:0 .3rem; line-height:18px;
+  font-size:.66rem; text-align:center; box-shadow:0 0 0 2px var(--card);
+}
+nav.tabs #msgs-badge[hidden]{ display:none; }
+
+
+/* ---------- R21. إخفاء رمز الجنس من عرض الملف الشخصي (يبقى في تعديل الملف) ---------- */
+#profile-box .gender-wrap{ display:none !important; }
+
+
+/* ---------- R22. الغرف: أدوات الغرفة داخل الشريط الزجاجي العائم ---------- */
+#view-room .composer.room-dock{
+  flex-direction:column; align-items:stretch; gap:.4rem; padding:.45rem;
+}
+#view-room .composer.room-dock .dock-chat{ display:flex; align-items:center; gap:.5rem; }
+#view-room .composer.room-dock .dock-chat input{ flex:1 1 auto; min-width:0; }
+#view-room .composer.room-dock .dock-row{ display:flex; gap:.4rem; }
+#view-room .composer.room-dock .dock-row button{
+  flex:1 1 0; min-width:0; width:auto; margin:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.2rem;
+  padding:.45rem .25rem; border-radius:14px;
+  font-size:.66rem; line-height:1.2; text-align:center;
+}
+#view-room .composer.room-dock .dock-row button .ic{ display:inline-flex; }
+#view-room .composer.room-dock .dock-row button .ic svg{ width:18px; height:18px; }
+#view-room .composer.room-dock .dock-row #room-gift-open{
+  margin:0; background-image:var(--grad-gift); color:#1A1023; font-weight:700; border:0;
+  box-shadow:0 8px 20px rgba(245,158,11,.25);
+}
+#view-room .composer.room-dock .dock-row #room-leave{
+  margin:0; background-color:rgba(239,68,68,.16); color:#FCA5A5;
+  border:1px solid rgba(239,68,68,.38);
+}
+html.light #view-room .composer.room-dock .dock-row #room-leave{
+  background-color:#FDECEC; color:#B42318; border-color:#F3C6C2;
+}
+#view-room{ padding-bottom:9.5rem; }
+#view-room #room-chat-list{ scroll-padding-bottom:8.5rem; }
+
+
+/* ---------- R23. الغرف: ضبط مقاسات أزرار الشريط ---------- */
+#view-room .composer.room-dock .dock-row{ align-items:stretch; }
+#view-room .composer.room-dock .dock-row button{
+  min-height:62px; padding:.5rem .28rem .45rem;
+  font-size:.62rem; line-height:1.3; gap:.3rem; justify-content:center;
+}
+#view-room .composer.room-dock .dock-row button .ic{
+  position:static; line-height:0; flex:0 0 auto; margin:0;
+}
+#view-room .composer.room-dock .dock-row button .ic svg{ display:block; width:19px; height:19px; }
+
+
+/* ---------- R24. الغرف: تثبيت تخطيط أزرار الشريط (أيقونة فوق، نص تحت، بلا التفاف) ---------- */
+#view-room .composer.room-dock .dock-row{ align-items:stretch !important; }
+#view-room .composer.room-dock .dock-row button{
+  display:flex !important; flex-direction:column !important;
+  align-items:center !important; justify-content:center !important;
+  gap:.25rem !important; white-space:nowrap !important;
+  min-height:64px; padding:.45rem .2rem;
+}
+#view-room .composer.room-dock .dock-row button .ic{
+  display:block !important; position:static !important;
+  width:20px !important; height:20px !important; flex:0 0 20px !important; margin:0 !important;
+}
+#view-room .composer.room-dock .dock-row button .ic svg{
+  display:block !important; width:20px !important; height:20px !important;
+}
+#view-room .composer.room-dock .dock-row button .dock-lbl{
+  display:block !important; font-size:.6rem !important; line-height:1.1 !important;
+  white-space:nowrap !important; overflow:visible !important; max-width:100%;
+}
+
+
+/* R25 — sender initial circle kept clear of the screen edge (chat + room) */
+#chat-box .msg-av{margin-inline-start:8px;margin-inline-end:2px;flex:0 0 26px}
+#chat-box .msg-row{max-width:100%}
+
+
+/* R26 — sender initial one step larger, still inside its circle */
+#chat-box .msg-av{font-size:12.8px;line-height:1}
+
+/* R27: keep the album delete pill on the photo corner (was escaping to the page corner) */
+#view-edit-profile .cell:has(> button.secondary){position:relative;width:fit-content;margin-inline:auto;}
+
+/* R28: theme-consistent 18+ checkbox on the voice match screen */
+#view-match input[type=checkbox]{width:26px;height:26px;accent-color:#8b5cf6;cursor:pointer;margin:0;vertical-align:middle;}
+
+/* R29: fully custom themed 18+ checkbox on the voice match screen */
+#view-match input[type=checkbox]{appearance:none;-webkit-appearance:none;width:26px;height:26px;border-radius:8px;border:1.5px solid rgba(139,92,246,.55);background:rgba(139,92,246,.08);cursor:pointer;margin:0;vertical-align:middle;position:relative;display:inline-block;flex:0 0 auto}
+#view-match input[type=checkbox]:checked{background-image:var(--grad-main);border-color:transparent}
+#view-match input[type=checkbox]:checked::after{content:"";position:absolute;left:9px;top:4px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+
+/* R30: keep the album delete pill on the photo corner inside the album screen */
+#album-list .cell:has(> button){position:relative;width:fit-content;margin-inline:auto;}
+
+
+
+/* R31: uniform album cards (same shape, spacing and crop for every photo) */
+#album-list,#my-album{display:grid !important;grid-template-columns:1fr !important;gap:.75rem !important}
+#album-list .cell,#my-album .cell{position:relative !important;width:100% !important;max-width:100% !important;margin:0 !important;overflow:hidden;border-radius:16px;background:var(--surface-2)}
+#album-list .cell img,#my-album .cell img{display:block;width:100% !important;max-width:100% !important;height:auto !important;aspect-ratio:4/3;object-fit:cover;border-radius:16px}
+
+/* ===== تحسينات بصرية محددة — طلب حازم (7 ديسمبر 2026) ===== */
+
+/* (3) الرسائل الخاصة: مسافات أوسع بين الفقاعات والاقتراحات وحقل الكتابة وزر الإرسال */
+#chat-box #list{ gap:.95rem; }
+#chat-box .msg-row{ margin-block:.15rem; }
+#chat-box .m{ padding:.72rem .95rem; line-height:1.8; }
+#chat-box .greet-row{ gap:10px; padding-block:.85rem .6rem; }
+#chat-box .greet-row button{ min-height:42px; padding:.45rem 1.05rem; font-size:.88rem; }
+#chat-box .dm-actions-bar{ gap:.65rem; margin-block:.7rem .2rem; }
+#chat-box .composer{ gap:.8rem; margin-top:.9rem; }
+#chat-box .composer input{ padding:.85rem 1.05rem; }
+#chat-box #send{ min-height:48px; padding-inline:1.25rem; }
+
+/* (4) نافذة الهدايا: أسماء وأرقام أوضح وأكبر ومسافات أوسع */
+#gift-modal .gift-grid{ gap:10px; margin:.7rem 0; }
+#gift-modal .gift-grid button{ min-width:0; min-height:90px; padding:.65rem .3rem; gap:4px; }
+#gift-modal .card{ max-height:94vh; }
+#gift-modal .gift-grid button > svg{ width:30px; height:30px; }
+#gift-modal .gift-grid button span{ font-size:.92rem; font-weight:600; white-space:nowrap; }
+#gift-modal .gift-grid button small{ display:flex; align-items:center; justify-content:center; gap:3px; font-size:.85rem; font-weight:700; color:var(--text); opacity:.92; white-space:nowrap; }
+#gift-modal .gift-grid button small svg{ width:14px; height:14px; }
+
+/* (5) حسابي: أيقونات ملوّنة وفواصل ألطف ومسافات أوسع */
+#view-account button.full.secondary{ border-color:color-mix(in srgb, var(--line) 65%, transparent); margin-block:.6rem; }
+#view-account button.full.secondary .ic{ width:1.6em; height:1.6em; border-radius:.55em; display:inline-flex; align-items:center; justify-content:center; }
+#view-account button.full.secondary .ic svg{ width:1.05em; height:1.05em; }
+#lv-open .ic{ color:#E3A63C; background:rgba(227,166,60,.16); }
+#fv-slot .ic{ color:#5B8DEF; background:rgba(91,141,239,.16); }
+#tk-slot .ic{ color:#41B383; background:rgba(65,179,131,.16); }
+#agency-open .ic{ color:#A97BFF; background:rgba(169,123,255,.16); }
+#host-open .ic{ color:#E8823C; background:rgba(232,130,60,.16); }
+#view-account [data-go="settings"] .ic{ color:#7FA6C9; background:rgba(127,166,201,.16); }
+#view-account [data-go="admin"] .ic{ color:#E0655A; background:rgba(224,101,90,.16); }
+#acc-share .ic{ color:#D96B93; background:rgba(217,107,147,.16); }
+#join-agency-open .ic{ color:#A97BFF; background:rgba(169,123,255,.16); }
+
+/* (5) لوحة الإدارة: مسافات وفواصل أوسع */
+#view-admin .set-h{ margin:1.7rem 0 .7rem; }
+#view-admin #admin-users-list .person{ background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-md); padding:.85rem .95rem; margin-block:.6rem; gap:.55rem; }
+#view-admin .composer{ margin-block:.6rem .2rem; }
+
+
+
+/* (5-ج) أيقونات ملوّنة لبقية صفوف «حسابي»: المستوى، المتابعون، الزوار، المهام، انضم إلى وكالة */
+#lv-open::before,
+#fv-fol::before,
+#fv-vis::before,
+#tk-open::before,
+#join-agency-open::before{
+  content:""; flex:0 0 auto; width:1.6em; height:1.6em; border-radius:.55em;
+  background-repeat:no-repeat; background-position:center; background-size:1.05em 1.05em;
+}
+#lv-open::before{ background-color:rgba(227,166,60,.16); background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E3A63C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20h4v-6H4z'/><path d='M10 20h4V9h-4z'/><path d='M16 20h4V4h-4z'/></svg>"); }
+#fv-fol::before{ background-color:rgba(91,141,239,.16); background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B8DEF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3'/><path d='M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6'/><path d='M16 6.2a3 3 0 0 1 0 5.6'/><path d='M17.6 20c0-2.4-.9-4.4-2.2-5.7'/></svg>"); }
+#fv-vis::before{ background-color:rgba(79,179,168,.16); background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234FB3A8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z'/><circle cx='12' cy='12' r='2.6'/></svg>"); }
+#tk-open::before{ background-color:rgba(65,179,131,.16); background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2341B383' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7l2 2 3-3'/><path d='M4 17l2 2 3-3'/><path d='M12 8h8'/><path d='M12 18h8'/></svg>"); }
+#join-agency-open::before{ background-color:rgba(169,123,255,.16); background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A97BFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 8v8'/><path d='M8 12h8'/></svg>"); }
+
+#join-agency-open::before{ display:inline-block; vertical-align:middle; margin-inline-end:.45rem; }
+
+/* (3-ب) شريط التحيات الجاهزة: التفاف بدل القص — مافيش نص مقطوع في حرف */
+#greet-row{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; overflow-x:visible; padding-block:.4rem .1rem; }
+#greet-row button{ white-space:normal; text-align:center; line-height:1.3; min-height:34px; font-size:.8rem; padding:.3rem .5rem; }
+#greet-row button:nth-child(n+5){ display:none; }
+#greet-row[hidden]{ display:none !important; }
+@media (max-width:520px){ #greet-row{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* v147: breathing room in the DM bottom stack, gift sheet and admin cards */
+#chat-box .dm-actions-bar{ gap:.7rem; }
+#chat-box .reply-chip{ margin-block:.85rem .55rem; padding:.55rem .8rem; gap:.75rem; }
+#chat-box .reply-chip button{ padding-inline:1.05rem; }
+#chat-box .composer{ margin-top:1.15rem; gap:.95rem; }
+#chat-box .composer button{ padding-inline:1.3rem; }
+#gift-modal .gift-grid{ margin:1rem 0; }
+#gift-modal .card > div:last-child{ gap:.85rem !important; margin-top:1.1rem !important; }
+header.bar > span.sub{ padding:.4rem .85rem; gap:.55rem; }
+#view-admin #admin-users-list .person{ padding:1.05rem 1.15rem; margin-block:1.15rem; row-gap:1.15rem; }
+
+/* v151: إطارات الصورة — متجر «فخامتي» */
+.avatar.fr-ring{ box-shadow:0 0 0 3px var(--fr1,#8B5CF6), 0 0 0 6px var(--fr2,#EC4899), 0 0 calc(20px * var(--frg,.6)) var(--fr1,#8B5CF6); }
+.avatar.fr-double{ box-shadow:0 0 0 3px var(--fr1,#8B5CF6), 0 0 0 7px var(--card2,#0f172a), 0 0 0 10px var(--fr2,#EC4899); }
+.avatar.fr-dashed{ outline:3px dashed var(--fr2,#EC4899); outline-offset:4px; box-shadow:0 0 0 3px var(--fr1,#8B5CF6), 0 0 calc(18px * var(--frg,.6)) var(--fr1,#8B5CF6); }
+.avatar.fr-glow{ box-shadow:0 0 0 3px var(--fr2,#EC4899), 0 0 calc(30px * var(--frg,.8)) var(--fr1,#8B5CF6); }
+.avatar.fr-royal{ box-shadow:0 0 0 3px var(--fr1,#F59E0B), 0 0 0 7px var(--fr2,#7C3AED), 0 0 calc(26px * var(--frg,.8)) var(--fr1,#F59E0B); }
+#fr-list{ display:grid; gap:.7rem; margin:.7rem 0; }
+.fr-item{ display:flex; gap:.7rem; align-items:center; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); border-radius:.9rem; padding:.65rem .7rem; }
+.fr-item.fr-locked{ opacity:.62; }
+.fr-preview{ width:44px; height:44px; min-width:44px; border-radius:50%; background:linear-gradient(135deg,var(--fr1,#334155),var(--fr2,#0f172a)); box-shadow:0 0 0 2px var(--fr2,#0f172a), 0 0 calc(14px * var(--frg,.6)) var(--fr1,#334155); }
+.fr-preview.fr-double{ box-shadow:0 0 0 2px var(--fr1,#334155), 0 0 0 5px var(--card2,#0f172a), 0 0 0 7px var(--fr2,#0f172a); }
+.fr-preview.fr-dashed{ outline:2px dashed var(--fr2,#0f172a); outline-offset:3px; }
+.fr-preview.fr-glow{ box-shadow:0 0 0 2px var(--fr2,#0f172a), 0 0 calc(24px * var(--frg,.7)) var(--fr1,#334155); }
+.fr-preview.fr-royal{ box-shadow:0 0 0 2px var(--fr1,#334155), 0 0 0 4px var(--fr2,#0f172a), 0 0 calc(22px * var(--frg,.8)) var(--fr1,#334155); }
+.fr-meta{ flex:1; min-width:0; }
+.fr-name{ font-weight:700; }
+.fr-line{ font-size:.8rem; opacity:.85; }
+.fr-state{ font-weight:600; }
+.fr-item > button{ min-height:42px; min-width:84px; }
+#fr-status{ min-height:1.4rem; }
+#fr-status.err{ color:#fca5a5; }
+fieldset.fr-adm{ border:1px solid rgba(255,255,255,.14); border-radius:.8rem; padding:.6rem .7rem; margin:.7rem 0; }
+fieldset.fr-adm legend{ font-weight:700; padding-inline:.35rem; }
+
+/* v152: مركز SVIP */
+.sv-head{ display:flex; gap:.8rem; align-items:center; margin:.6rem 0; }
+.sv-badge{ min-width:64px; padding:.45rem .7rem; border-radius:.8rem; text-align:center; font-weight:700; color:#111; background:linear-gradient(135deg, var(--svc,#C0C0C0), #ffffff55); box-shadow:0 0 0 2px var(--svc,#C0C0C0); }
+.sv-meta{ flex:1; min-width:0; }
+.sv-name{ font-weight:700; }
+.sv-bar{ height:14px; border-radius:99px; background:rgba(128,128,128,.35); box-shadow:inset 0 0 0 1px rgba(0,0,0,.15); overflow:hidden; margin:.5rem 0 .8rem; }
+.sv-fill{ height:100%; border-radius:99px; background:linear-gradient(90deg,#F59E0B,#EF4444); }
+.sv-ic{ width:38px; min-width:38px; height:38px; display:grid; place-items:center; border-radius:50%; background:rgba(255,255,255,.08); font-size:1.1rem; }
+#sv-list{ display:grid; gap:.7rem; margin:.6rem 0; }
+#sv-status{ min-height:1.4rem; }
+#sv-status.err{ color:#fca5a5; }
+
+/* v153: وضع الحبيبين في الغرفة */
+.seat.lovers{ box-shadow:0 0 0 2px #EC4899, 0 0 0 5px #FBCFE8, 0 0 22px rgba(236,72,153,.55); border-radius:18px; position:relative; }
+.seat.lovers::after{ content:"♥"; position:absolute; top:-.35rem; inset-inline-end:-.2rem; font-size:.9rem; color:#EC4899; }
+/* v154: باقات الشحن — مساحة أوسع للاسم */
+#sv-packs .fr-item > button{ min-width:auto; padding-inline:.9rem; }
+#sv-packs .fr-name{ overflow-wrap:anywhere; }
+
+/* v156: شاشة الغرفة — شريط الأدوات في مساره الطبيعي أسفل الدردشة بدل ما يغطي المحتوى */
+#view-room .composer{ position:static; bottom:auto; z-index:auto; margin-top:.7rem; }
+#view-room{ padding-bottom:5.5rem; }
+#view-room #room-chat-list{ scroll-padding-bottom:1rem; }
+

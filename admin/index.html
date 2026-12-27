@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#14110D" />
+<title>لوحة الإدارة — مزاج</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+<a class="skip" href="#admin-main">تجاوز إلى المحتوى</a>
+
+<header class="top">
+  <div class="brand"><span class="mark">م</span> لوحة إدارة مزاج</div>
+  <div class="top-actions">
+    <span id="admin-badge" class="badge" hidden></span>
+    <span id="who" class="who" aria-live="polite"></span>
+    <button id="theme-btn" class="ghost" type="button" aria-label="تبديل الوضع الفاتح والداكن">الوضع</button>
+    <button id="logout-btn" class="ghost" type="button" hidden>خروج</button>
+  </div>
+</header>
+
+<div id="boot" class="center-card" role="status" aria-live="polite">
+  <div class="card"><p class="sub">جارٍ التحقق من الجلسة…</p></div>
+</div>
+
+<div id="login" class="center-card" hidden>
+  <div class="card">
+    <h1>دخول لوحة الإدارة</h1>
+    <p class="sub">بريد وكلمة سر حساب مشرف، أو بحساب جوجل.</p>
+    <form id="login-form" autocomplete="on">
+      <label class="field"><span>البريد الإلكتروني</span>
+        <input id="login-email" type="email" dir="ltr" required autocomplete="username" />
+      </label>
+      <label class="field"><span>كلمة السر</span>
+        <input id="login-pass" type="password" dir="ltr" required autocomplete="current-password" />
+      </label>
+      <button id="login-go" class="primary full" type="submit">دخول</button>
+    </form>
+    <button id="login-google" class="secondary full" type="button">المتابعة بحساب جوجل</button>
+    <p id="login-msg" class="status" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<div id="deny" class="center-card" hidden>
+  <div class="card">
+    <h2>هذه الصفحة للمشرفين فقط</h2>
+    <p class="sub">الحساب المسجل دخوله مش مشرف ولا صاحب البرنامج.</p>
+    <p class="sub" id="deny-who"></p>
+    <button id="deny-out" class="secondary full" type="button">تسجيل الخروج</button>
+  </div>
+</div>
+
+<div hidden aria-hidden="true"><button id="wl-open" type="button"></button><button id="wl-back" type="button"></button></div>
+<main id="admin-main" hidden>
+  <nav class="side" aria-label="أقسام اللوحة">
+    <a href="#sec-overview" class="nav-link">نظرة عامة</a>
+    <a href="#sec-members" class="nav-link">الأعضاء وملف العضو</a>
+    <a href="#sec-moderation" class="nav-link">الإشراف والحظر</a>
+    <a href="#sec-agencies" class="nav-link">الوكالات (استضافة وشحن)</a>
+    <a href="#sec-roles" class="nav-link">الأدوار وصاحب البرنامج</a>
+    <a href="#sec-wallet" class="nav-link">المحفظة والكوينز</a>
+    <a href="#sec-revenue" class="nav-link">الأرباح والشحن والسحب</a>
+    <a href="#sec-rooms" class="nav-link">الغرف</a>
+    <a href="#sec-content" class="nav-link">الهدايا والمستويات والتحيات</a>
+    <a href="#sec-messages" class="nav-link">المحادثات والرسائل</a>
+    <a href="#sec-live" class="nav-link">المكالمات الجارية</a>
+    <a href="#sec-settings" class="nav-link">إعدادات البرنامج</a>
+    <a href="#sec-log" class="nav-link">سجل الإجراءات</a>
+    <a href="luck.html" class="nav-link">هدايا الحظ</a>
+    <a href="superadmin.html" class="nav-link">لوحة السوبر أدمن</a>
+  </nav>
+  <div class="content">
+    <section id="view-admin">
+      <div class="card">
+        <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></span> لوحة الإدارة</h2>
+        <p class="sub">التحكم في الميزات والمستويات</p>
+        <a class="full secondary" href="luck.html" style="display:block;margin:.5rem 0;text-align:center" aria-label="هدايا الحظ وكيس الحظ">هدايا الحظ وكيس الحظ</a>
+        <div id="admin-stats" class="sub"></div>
+        <div id="ctl-stats" role="region" aria-label="ملخص أرقام البرنامج"></div>
+        <h3 class="set-h">تنبيهات الدعوات</h3>
+        <div id="admin-alerts"></div>
+        <h3 class="set-h">بلاغات المستخدمين</h3>
+        <div id="reports-list"></div>
+        <h3 class="set-h">رسائل مرفوضة بالفلترة</h3>
+        <p class="sub">رسائل رُفضت لاحتوائها رقم هاتف أو لفظًا ممنوعًا، ولم تُنشر.</p>
+        <div id="filtered-list"></div>
+        <h3 class="set-h">إعلان عام</h3>
+        <div class="composer">
+          <input id="announce-text" placeholder="نص الإعلان (فارغ = لا يوجد إعلان)" aria-label="نص الإعلان العام" />
+          <button id="announce-save">حفظ</button>
+        </div>
+        <h3 class="set-h">الميزات</h3>
+        <div id="feature-flags"></div>
+        <h3 class="set-h">المستخدمين</h3>
+        <input id="admin-user-search" placeholder="البحث بالاسم..." aria-label="البحث عن مستخدم بالاسم" />
+        <div id="admin-user-detail" class="sub"></div>
+        <div id="admin-users-list"></div>
+        <h3 class="set-h">ملف العضو</h3>
+        <div class="composer">
+          <input id="mf-search" placeholder="الاسم أو البريد الإلكتروني أو رقم العضوية" aria-label="ابحث عن عضو بالاسم أو البريد الإلكتروني أو رقم العضوية" />
+          <button id="mf-go" class="secondary" aria-label="ابحث عن العضو">ابحث</button>
+        </div>
+        <div id="mf-results" role="list" aria-label="نتائج البحث عن الأعضاء"></div>
+        <div id="mf-msg" class="status" role="status" aria-live="polite"></div>
+        <div id="mf-file"></div>
+        <h3 class="set-h">المحادثات والرسائل</h3>
+        <div class="composer">
+          <input id="msg-q" placeholder="ابحث بنص الرسالة أو باسم العضو" aria-label="ابحث في الرسائل بنص أو باسم العضو" />
+          <button id="msg-go" class="secondary" aria-label="ابحث في المحادثات">ابحث</button>
+        </div>
+        <div id="msg-msg" class="status" role="status" aria-live="polite"></div>
+        <div id="msg-rooms" role="list" aria-label="المحادثات"></div>
+        <div id="msg-thread" role="log" aria-label="رسائل المحادثة المختارة"></div>
+        <h3 class="set-h">المشرفون</h3>
+        <p class="sub">سوبر أدمن: بيعيّن المشرفين والسوبر أدمن ويفتح الوكالات. مشرف: بيفتح لوحة الإدارة بس. اكتب إيميل العضو أو رقم عضويته.</p>
+        <div class="composer">
+          <input id="sup-input" placeholder="البريد الإلكتروني أو رقم العضوية" aria-label="البريد الإلكتروني للعضو أو رقم عضويته" />
+          <button id="sup-grant" class="secondary" aria-label="تعيين مشرف">تعيين مشرف</button>
+          <button id="sup-grant-super" class="secondary" aria-label="تعيين سوبر أدمن">تعيين سوبر أدمن</button>
+        </div>
+        <div id="sup-list" role="list" aria-label="قائمة المشرفين والسوبر أدمن"></div>
+        <div id="sup-msg" class="status" role="status" aria-live="polite"></div>
+        <h4 class="set-h">تحويل مدير البرنامج</h4>
+        <p class="sub">بيتنقل دور مدير البرنامج لحساب تاني — مثلًا لما تبيع البرنامج. التحويل بياخد تأكيد مكتوب، وبيتسجل في سجل تحت.</p>
+        <div class="composer">
+          <input id="owner-input" placeholder="إيميل الحساب أو رقم العضوية" aria-label="البريد الإلكتروني أو رقم عضوية الحساب الذي سيصبح مدير البرنامج" />
+          <select id="owner-prev" aria-label="دورك بعد التحويل">
+            <option value="admin">أفضل مشرف</option>
+            <option value="user">أفضل عضو عادي</option>
+          </select>
+          <button id="owner-transfer" class="secondary" aria-label="تحويل مدير البرنامج">تحويل مدير البرنامج</button>
+        </div>
+        <div id="owner-confirm" hidden>
+          <p class="sub" id="owner-confirm-text"></p>
+          <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>اكتب كلمة: تحويل</span>
+            <input id="owner-confirm-word" aria-label="اكتب كلمة تحويل للتأكيد" />
+          </label>
+          <button id="owner-confirm-go" class="full secondary" aria-label="تأكيد تحويل مدير البرنامج">تأكيد التحويل</button>
+        </div>
+        <div id="owner-msg" class="status" role="status" aria-live="polite"></div>
+        <div id="owner-log" role="list" aria-label="سجل تحويل مدير البرنامج"></div>
+        <h3 class="set-h">إعدادات البرنامج</h3>
+        <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>اسم التطبيق</span><input id="pg-name" aria-label="اسم التطبيق" /></label>
+        <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>رابط شعار التطبيق</span><input id="pg-logo" dir="ltr" aria-label="رابط شعار التطبيق" /></label>
+        <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>أقل نسخة مسموحة من التطبيق</span><input id="pg-minver" dir="ltr" placeholder="مثال 1.2.0" aria-label="أقل نسخة مسموحة من التطبيق" /></label>
+        <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>رابط سياسة الخصوصية</span><input id="pg-privacy" dir="ltr" aria-label="رابط سياسة الخصوصية" /></label>
+        <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>رابط الشروط والأحكام</span><input id="pg-terms" dir="ltr" aria-label="رابط الشروط والأحكام" /></label>
+        <label style="display:block;margin:.4rem 0"><input type="checkbox" id="pg-maint" aria-label="وضع الصيانة، يوقف استخدام التطبيق مؤقتًا" /> وضع الصيانة (التطبيق يبقى موقوف مؤقتًا للمستخدمين)</label>
+        <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>نص شروط الاستخدام (اتركه فارغًا لاستخدام النص الافتراضي)</span><textarea id="pg-terms-text" rows="6" aria-label="نص شروط الاستخدام"></textarea></label>
+        <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>نص سياسة الخصوصية (اتركه فارغًا لاستخدام النص الافتراضي)</span><textarea id="pg-privacy-text" rows="6" aria-label="نص سياسة الخصوصية"></textarea></label>
+        <button id="pg-save" class="full secondary" aria-label="حفظ إعدادات البرنامج">حفظ إعدادات البرنامج</button>
+        <div id="pg-msg" class="status" role="status" aria-live="polite"></div>
+        <h3 class="set-h">الوكالات</h3>
+        <p class="sub">كل وكالة بتتربط بعضو موجود برقم عضويته: اكتب اسم الوكالة ورقم العضوية، واختار النوع. وكالة الاستضافة بتبقى تحتها المضيفين، ووكالة الشحن بتشحن للأعضاء من التخصيص اللي بتحدده.</p>
+        <div class="composer">
+          <input id="agency-name" placeholder="اسم الوكالة الجديدة" aria-label="اسم الوكالة الجديدة" />
+          <select id="agency-kind" aria-label="نوع الوكالة">
+            <option value="hosting">وكالة استضافة</option>
+            <option value="charging">وكالة شحن</option>
+          </select>
+          <input id="agency-owner" inputmode="numeric" placeholder="رقم العضوية (إلزامي)" aria-label="رقم عضوية صاحب الوكالة، إلزامي" />
+          <button id="agency-create">إنشاء</button>
+        </div>
+        <input id="agency-details" placeholder="تفاصيل الوكالة (اختياري)" aria-label="تفاصيل الوكالة، اختياري" />
+        <div id="agencies-list"></div>
+        <h4 class="set-h">وكالات الشحن: التخصيص والعمولة</h4>
+        <p class="sub">مدير البرنامج بيحدد لكل وكالة شحن عدد الكوينز اللي معاها، والوكالة بتبيع منها للأعضاء. المبيَع والمتبقي والعمولة بيتحدّثوا مع كل عملية، وكل حركة بتتسجل في سجل الإجراءات.</p>
+        <div id="rc-msg" class="status" role="status" aria-live="polite"></div>
+        <div id="rc-agencies" role="list" aria-label="وكالات الشحن وتخصيصها"></div>
+        <h4 class="set-h">آخر عمليات شحن الوكالات</h4>
+        <div id="rc-sales" role="list" aria-label="آخر عمليات شحن الوكالات"></div>
+        <h4 class="set-h">ضم مستخدم إلى وكالة بالمعرّف</h4>
+        <div class="composer">
+          <input id="assign-uid" style="min-width:7rem" inputmode="numeric" placeholder="معرّف المستخدم" aria-label="المعرّف الرقمي للمستخدم" />
+          <select id="assign-agency-sel" style="min-width:8rem" aria-label="الوكالة"></select>
+          <button id="assign-go">ضم</button>
+        </div>
+        <div id="assign-msg" class="status" role="status"></div>
+        <h3 class="set-h">الحظر والوكالات</h3>
+        <p class="sub" id="ag-open-state" role="status" aria-live="polite"></p>
+        <button id="ag-open-toggle" class="full secondary" aria-label="قفل الانضمام للوكالات">قفل الانضمام للوكالات</button>
+        <div id="mod-agencies" role="list" aria-label="الوكالات وحالة الحظر"></div>
+        <h4 class="set-h">حظر عضوة أو داعم</h4>
+        <div class="composer">
+          <input id="ban-user-code" inputmode="numeric" placeholder="رقم العضوية" aria-label="رقم عضوية الشخص المراد حظره" />
+          <input id="ban-reason" placeholder="سبب الحظر" aria-label="سبب الحظر" />
+        </div>
+        <div class="composer">
+          <button id="ban-member" class="secondary" aria-label="حظر العضوة">حظر العضوة</button>
+          <button id="ban-supporter" class="secondary" aria-label="حظر الداعم">حظر الداعم</button>
+        </div>
+        <div id="ban-msg" class="status" role="status" aria-live="polite"></div>
+        <h4 class="set-h">المحظورون</h4>
+        <div id="bans-list" role="list" aria-label="قائمة المحظورين مع السبب والتاريخ"></div>
+        <h3 class="set-h">المحفظة والكوينز</h3>
+        <p class="sub">الشحن بالفلوس الحقيقية مقفول لحد ما يتم اعتماد التطبيق.</p>
+        <button id="withdraw-off" class="full secondary" disabled aria-label="السحب مقفول حاليًا، هيتفتح بعد اعتماد التطبيق وتجهيز طرق الدفع">السحب مقفول حاليًا</button>
+        <p class="sub" id="wallet-note">السحب مقفول لحد ما يتم اعتماد التطبيق على المتجر وتجهيز طرق الدفع.</p>
+        <h4 class="set-h">شحن أو خصم رصيد عضو</h4>
+        <div class="composer">
+          <input id="wal-code" inputmode="numeric" placeholder="رقم العضوية" aria-label="رقم عضوية العضو" />
+          <input id="wal-amount" inputmode="numeric" placeholder="المبلغ" aria-label="المبلغ" />
+        </div>
+        <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>نوع الرصيد</span>
+          <select id="wal-unit" aria-label="نوع الرصيد، كوينز أو ماسات">
+            <option value="coins">كوينز (رصيد الولد)</option>
+            <option value="diamonds">ماسات (رصيد البنت)</option>
+          </select>
+        </label>
+        <input id="wal-reason" placeholder="سبب العملية" aria-label="سبب العملية" />
+        <div class="composer">
+          <button id="wal-credit" class="secondary" aria-label="شحن رصيد للعضو">شحن</button>
+          <button id="wal-debit" class="secondary" aria-label="خصم رصيد من العضو">خصم</button>
+        </div>
+        <div id="wal-msg" class="status" role="status" aria-live="polite"></div>
+        <h4 class="set-h">طلبات السحب</h4>
+        <div id="withdraw-list" role="list" aria-label="طلبات السحب"></div>
+        <h4 class="set-h">سجل عمليات الكوينز</h4>
+        <div id="wallet-log" role="list" aria-label="سجل عمليات الكوينز"></div>
+        <h3 class="set-h">نسب الأرباح</h3>
+        <p class="sub">تُسجَّل الأرباح في السجل فقط ولا تُدفع: لا سحب ولا أموال حقيقية حتى اعتماد التطبيق وتجهيز طرق الدفع. الكسر يُحسب للمنصة.</p>
+        <div id="rev-splits" role="list" aria-label="نسب الأرباح لكل مصدر دخل"></div>
+        <div id="rev-msg" class="status" role="status" aria-live="polite"></div>
+        <h4 class="set-h">تقرير الشهر الحالي</h4>
+        <p class="sub" id="rev-total"></p>
+        <h4 class="set-h">أرباح المضيفات</h4>
+        <div id="rev-hostesses" role="list" aria-label="أرباح المضيفات هذا الشهر"></div>
+        <h4 class="set-h">أرباح الوكالات</h4>
+        <div id="rev-agencies" role="list" aria-label="أرباح الوكالات هذا الشهر"></div>
+
+        <h3 class="set-h">الشحن والسحب</h3>
+        <p class="sub">كل الأرقام هنا بتتعدل وتتحفظ فورًا. الشحن مقفول افتراضيًا ويفضل مقفول لحد ما تكتب رقم المحفظة.</p>
+        <h4 class="set-h">الشحن</h4>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>أقل مبلغ شحن (جنيه)</span><input id="bill-min" type="number" inputmode="numeric" min="1" aria-label="أقل مبلغ شحن بالجنيه" /></label>
+          <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>أعلى مبلغ شحن (جنيه)</span><input id="bill-max" type="number" inputmode="numeric" min="1" aria-label="أعلى مبلغ شحن بالجنيه" /></label>
+          <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>سعر الكوين (جنيه)</span><input id="bill-rate" type="number" inputmode="decimal" min="0.01" step="0.01" aria-label="سعر الكوين بالجنيه" /></label>
+          <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>الماسة الواحدة بكام كوينز</span><input id="bill-xrate" type="number" inputmode="decimal" min="0.01" step="0.01" aria-label="سعر صرف الماسة الواحدة بالكوينز" /></label>
+        </div>
+        <p class="sub">سعر الصرف ده هو اللي بيحوّل ماسات البنت لكوينز في تبويب «استبدال الكوينز» عندها.</p>
+        <p class="sub">قيمة كل سعر: عدّل عدد الكوينز أو الماسات اللي بتديها لكل باقة.</p>
+        <div id="bill-packs" role="list" aria-label="قيمة الكوينز لكل باقة شحن"></div>
+        <p class="sub">محافظ استلام الفلوس</p>
+        <label class="sub" style="display:block;margin:.2rem 0">المحفظة الأولى<input id="bill-wallet" type="text" dir="ltr" inputmode="tel" aria-label="رقم المحفظة الأولى لاستلام الشحن" /></label>
+        <label class="sub" style="display:block;margin:.2rem 0">المحفظة الثانية (اختياري)<input id="bill-wallet2" type="text" dir="ltr" inputmode="tel" aria-label="رقم المحفظة الثانية لاستلام الشحن" /></label>
+        <label class="sub" style="display:block;margin:.2rem 0">رابط صفحة الدفع<input id="bill-url" type="url" dir="ltr" aria-label="رابط صفحة الدفع الخارجية" /></label>
+        <label style="display:block;margin:.4rem 0"><input type="checkbox" id="bill-open" aria-label="تشغيل الشحن الخارجي" /> تشغيل الشحن الخارجي</label>
+        <p class="sub" id="bill-state" role="status" aria-live="polite"></p>
+        <label style="display:block;margin:.4rem 0"><input type="checkbox" id="bill-auto" aria-label="تشغيل الشحن التلقائي بعد تأكيد مزود الدفع" /> شحن تلقائي بعد تأكيد مزود الدفع (بدون خطوة يدوية)</label>
+        <p class="sub" id="bill-auto-state" role="status" aria-live="polite"></p>
+        <h4 class="set-h">أحداث الدفع</h4>
+        <p class="sub">كل إشعار بييجي من مزود الدفع بيتسجل هنا بنتيجته، وأي إشعار مكرر بيتجاهل.</p>
+        <div id="bill-events" role="list" aria-label="أحداث الدفع الواردة"></div>
+
+        <h4 class="set-h">السحب</h4>
+        <label style="display:block;margin:.4rem 0"><input type="checkbox" id="bill-wdopen" aria-label="تشغيل السحب" /> تشغيل السحب</label>
+        <p class="sub">مبالغ السحب بالجنيه وقيمة كل مبلغ بالكوينز أو الماسات. «مرة واحدة» معناها العضو يستخدمها مرة واحدة بس.</p>
+        <div id="tier-list" role="list" aria-label="شرائح السحب"></div>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0">
+          <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>مبلغ جديد (جنيه)</span><input id="tier-amount" type="number" inputmode="numeric" min="1" aria-label="مبلغ شريحة سحب جديدة بالجنيه" /></label>
+          <label class="sub" style="display:flex;flex-direction:column;gap:.2rem"><span>قيمته بالكوينز</span><input id="tier-coins" type="number" inputmode="numeric" min="1" aria-label="قيمة الشريحة الجديدة بالكوينز" /></label>
+          <label style="display:flex;align-items:center;gap:.3rem"><input type="checkbox" id="tier-once" aria-label="الشريحة الجديدة مرة واحدة فقط" /> مرة واحدة</label>
+          <button id="tier-add" class="secondary" aria-label="إضافة شريحة سحب">إضافة شريحة</button>
+        </div>
+        <button id="bill-save" class="full secondary" aria-label="حفظ إعدادات الشحن والسحب">حفظ الإعدادات</button>
+        <div id="bill-msg" class="status" role="status" aria-live="polite"></div>
+
+        <h4 class="set-h">طلبات شحن</h4>
+        <p class="sub">كل طلب شحن بيفتح من صفحة الدفع الخارجية. راجع الطلب، و«تأكيد ودفع الكوينز» بيحوّل الرصيد مرة واحدة وبيسجل مين نفّذها وإمتى.</p>
+        <div id="bill-orders" role="list" aria-label="طلبات الشحن"></div>
+        <div id="bill-orders-msg" class="status" role="status" aria-live="polite"></div>
+        <div id="agency-agent-panel" hidden>
+          <h4 class="set-h" id="agency-agent-title">تعيين وكيل</h4>
+          <p class="sub" id="agency-agent-current"></p>
+          <div class="composer">
+            <input id="agency-agent-q" placeholder="اسم المستخدم" aria-label="البحث عن مستخدم بالاسم لتعيينه وكيلًا" />
+            <button id="agency-agent-go" aria-label="البحث عن المستخدم">بحث</button>
+          </div>
+          <div id="agency-agent-results"></div>
+          <button id="agency-agent-remove" class="secondary full" hidden>إزالة الوكيل الحالي</button>
+          <button id="agency-agent-close" class="secondary full">قفل</button>
+        </div>
+        <div id="agency-edit-panel" hidden>
+          <h4 class="set-h" id="agency-edit-title">تعديل الوكالة</h4>
+          <input id="agency-edit-name" placeholder="اسم الوكالة" aria-label="اسم الوكالة" />
+          <input id="agency-edit-details" placeholder="تفاصيل الوكالة" aria-label="تفاصيل الوكالة" />
+          <button id="agency-edit-save" class="secondary full">حفظ التعديل</button>
+          <button id="agency-edit-close" class="secondary full">قفل</button>
+        </div>
+        <h3 class="set-h">الغرف</h3>
+        <div class="composer">
+          <input id="room-name" placeholder="اسم الغرفة الجديدة" aria-label="اسم الغرفة الجديدة" />
+          <input id="room-seats" inputmode="numeric" placeholder="عدد المقاعد" aria-label="عدد المقاعد" style="max-width:6rem" />
+        </div>
+        <input id="room-info-input" placeholder="وصف الغرفة (اختياري)" aria-label="وصف الغرفة" />
+        <div class="composer">
+          <input id="room-password" placeholder="كلمة السر (فارغ = عامة)" aria-label="كلمة سر الغرفة، اختياري" />
+          <input id="room-price" inputmode="numeric" placeholder="سعر الدخول (0 = مجاني)" aria-label="سعر دخول الغرفة (صفر = مجاني)" style="max-width:8rem" />
+        </div>
+        <button id="room-create" class="full secondary">إنشاء غرفة</button>
+        <div id="admin-rooms-list"></div>
+        <h3 class="set-h">الهدايا</h3>
+        <p class="sub">كل هدية لها اسم وسعر بالكوينز ونقاط تُضاف إلى مستوى المضيف عند استلامها، ومفتاح تشغيل. الإضافة والتعديل من هنا فقط، وكل تغيير يُسجَّل في سجل التغييرات.</p>
+        <div id="admin-gifts-list"></div>
+        <h3 class="set-h">تحيات جاهزة</h3>
+        <p class="sub">بطاقات بداية الكلام: تحية وسؤال يفتح موضوع. تظهر فوق خانة الكتابة في الدردشة، وفي تبويب متصل الآن في الرئيسية.</p>
+        <p class="sub" style="margin:.5rem 0 .2rem">بطاقات تُرسَل إلى ولد (صيغة مذكرة):</p> <textarea id="admin-greetings-m" rows="5" aria-label="بطاقات التحية لولد، صيغة مذكرة، كل سطر بطاقة" style="width:100%"></textarea> <p class="sub" style="margin:.5rem 0 .2rem">بطاقات تُرسَل إلى بنت (صيغة مؤنثة):</p> <textarea id="admin-greetings-f" rows="5" aria-label="بطاقات التحية لبنت، صيغة مؤنثة، كل سطر بطاقة" style="width:100%;margin-top:.4rem"></textarea>
+        <button id="admin-greetings-save" class="full secondary">حفظ التحيات</button>
+        <div id="admin-greetings-msg" class="status" role="status"></div>
+        <h3 class="set-h">قفل الميزات بالمستوى</h3>
+        <p class="sub" style="font-weight:700;text-align:center">0 = متاح للجميع.</p>
+        <p class="sub">يُكتب أقل مستوى مطلوب لكل ميزة. تُكتسب المستويات بالنشاط والتفاعل، ويمكن للإدارة تعيينها يدويًا. لا يوجد شراء حاليًا.</p>
+        <div id="admin-gates"></div>
+        <button id="admin-gates-save" class="full secondary">حفظ الأقفال</button>
+        <div id="admin-gates-msg" class="status" role="status"></div>
+        <h3 class="set-h">المستويات (الداعمين والمضيفين)</h3>
+        <p class="sub">تُكتسب المستويات بالنشاط والتفاعل، ويمكن للإدارة تعيينها يدويًا. بدون شراء.</p>
+        <div id="levels-list"></div>
+        <div class="card" style="margin:.5rem 0">
+          <b id="lvl-form-title">مستوى جديد</b>
+          <select id="lvl-kind" aria-label="نوع المستوى"><option value="supporter">داعم</option><option value="host">مضيف</option></select>
+          <input id="lvl-name" placeholder="اسم المستوى" aria-label="اسم المستوى" maxlength="40" />
+          <div class="composer">
+            <input id="lvl-badge" placeholder="الشارة (إيموجي)" aria-label="شارة المستوى" maxlength="4" />
+            <input id="lvl-color" placeholder="اللون #c9a227" aria-label="لون المستوى" maxlength="9" />
+            <input id="lvl-rank" inputmode="numeric" placeholder="الترتيب" aria-label="ترتيب المستوى، الأعلى أكبر" style="max-width:6rem" />
+          </div>
+          <select id="lvl-metric" aria-label="طريقة الكسب">
+            <option value="">من الإدارة فقط (لا يوجد كسب تلقائي)</option>
+            <option value="call_minutes">دقائق مكالمات</option>
+            <option value="room_minutes">دقائق في الغرف</option>
+            <option value="followers">عدد المتابعين</option>
+            <option value="support_given">للداعم: قيمة الهدايا التي أهداها</option>
+            <option value="host_score">للمضيف: نقاط الهدايا + نشاط الغرف + المتابعين</option>
+            <option value="support_received">دعم مستلم فقط</option>
+            <option value="activity">نشاط الغرف + المتابعين</option>
+          </select>
+          <input id="lvl-threshold" inputmode="numeric" placeholder="الحد المطلوب (رقم)" aria-label="الحد المطلوب للكسب" />
+          <label class="check-row"><input type="checkbox" id="lvl-frame" /> إطار حول الصورة <span class="sub" id="lvl-frame-state">غير مفعّل</span></label>
+          <label class="check-row"><input type="checkbox" id="lvl-hl" /> تمييز المقعد في الغرفة <span class="sub" id="lvl-hl-state">غير مفعّل</span></label>
+          <button id="lvl-save" class="full secondary">حفظ المستوى</button>
+          <button id="lvl-cancel" class="full secondary" hidden>إلغاء التعديل</button>
+        </div>
+        <h4 class="set-h">تعيين مستوى لمستخدم</h4>
+        <div class="composer">
+          <input id="lvl-user-q" placeholder="اسم المستخدم" aria-label="البحث عن مستخدم بالاسم" />
+          <button id="lvl-user-go" aria-label="بحث">بحث</button>
+        </div>
+        <div id="lvl-user-results"></div>
+        <div id="lvl-assign" hidden>
+          <p id="lvl-assign-info" class="sub" aria-live="polite"></p>
+          <label class="sub" for="lvl-sup-sel">مستوى الداعم</label>
+          <select id="lvl-sup-sel"></select>
+          <label class="sub" for="lvl-host-sel">مستوى المضيف</label>
+          <select id="lvl-host-sel"></select>
+          <button id="lvl-assign-save" class="full secondary">حفظ التعيين</button>
+        </div>
+        <h3 class="set-h">سجل إجراءات الإدارة</h3>
+        <div id="act-log" role="list" aria-label="سجل إجراءات المشرفين والمدير"></div>
+        <h3 class="set-h">مكالمات جارية</h3>
+        <div id="active-calls-list"></div>
+        <div id="live-box" role="region" aria-label="المكالمات الفردية والغرف الجارية"></div>
+        <div id="live-msg" class="status" role="status" aria-live="polite"></div>
+        <video id="live-video" hidden autoplay playsinline muted style="width:100%;max-width:22rem;border-radius:.6rem;margin:.3rem 0" aria-label="فيديو المكالمة التي تستمع إليها"></video>
+        <button class="full secondary" data-go="account"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span> رجوع لحسابي</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/02-overview.js"></script>
+<script src="js/30-wallet.js"></script>
+<script src="js/06-levels.js"></script>
+<script src="js/10-gifts.js"></script>
+<script src="js/07-rooms-agency-panels.js"></script>
+<script src="js/19-admin-rewards.js"></script>
+<script src="js/29-moderation.js"></script>
+<script src="js/31-members.js"></script>
+<script src="js/32-live.js"></script>
+<script src="js/33-control.js"></script>
+<script src="js/34-agency-recharge.js"></script>
+</body>
+</html>

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0D0B1A" />
+<title>هدايا الحظ والهدايا الثابتة — لوحة مزاج</title>
+<link rel="stylesheet" href="css/admin.css" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script>try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light");}catch(e){}</script>
+<style id="luck-admin-css">
+  /* نفس نمط admin.html: صفحة مستقلة داخل نفس اللوحة */
+  .lk-grid{display:grid;gap:.6rem}
+  .lk-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:.5rem;align-items:end;
+          border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:.6rem;margin:.4rem 0}
+  .lk-row.off{opacity:.55}
+  .lk-row label{display:flex;flex-direction:column;gap:.2rem;font-size:.72rem;opacity:.8}
+  .lk-row input,.lk-row select{width:100%}
+  .lk-num{font-variant-numeric:tabular-nums}
+  .lk-chance{font-weight:700;color:var(--accent,#b48cff)}
+  .lk-pill{display:inline-block;border-radius:999px;padding:.1rem .55rem;font-size:.7rem;
+           background:rgba(180,140,255,.18);color:inherit;margin-inline-start:.3rem}
+  .lk-pill.gold{background:rgba(246,211,101,.22)}
+  .lk-actions{grid-column:1/-1;display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.25rem}
+  .lk-actions button{min-height:38px;padding:.3rem .9rem}
+  #lk-stats{white-space:normal;line-height:1.7;font-size:.78rem}
+  .lk-row .sub{grid-column:1/-1}
+  .lk-hint{font-size:.72rem;opacity:.7;margin:.2rem 0 .5rem}
+  .lk-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0 .8rem}
+  .lk-tabs button{border-radius:999px}
+  .lk-tabs button[aria-selected="true"]{outline:2px solid var(--accent,#b48cff)}
+  .status.err{color:var(--danger,#ff6b6b)}
+  .status.ok{color:var(--ok,#4ad991)}
+</style>
+</head>
+<body class="admin-standalone">
+  <div id="guard" class="card" hidden style="max-width:640px;margin:1.2rem auto">
+    <h2>هذه الصفحة للمشرفين فقط</h2>
+    <p class="sub" id="guard-why">الحساب المسجل دخوله مش حساب مشرف، فالصفحة مش هتفتح.</p>
+    <p><a class="full secondary" href="../admin.html">رجوع إلى لوحة الإدارة</a></p>
+  </div>
+
+  <main style="max-width:900px;margin:0 auto;padding:.8rem">
+    <div class="card">
+      <h2>هدايا الحظ والهدايا الثابتة</h2>
+      <p class="sub">كل الأسعار والأوزان والنسب والحدود من هنا. التطبيق لا يحتوي أي رقم، وكل الكتابة تمر على دوال الخادم وتُسجَّل في سجل الإدارة.</p>
+      <div class="lk-actions">
+        <a class="secondary" href="../admin.html">لوحة الإدارة</a>
+        <a class="secondary" href="../superadmin.html">السوبر أدمن</a>
+        <span class="sub" id="who" style="margin-inline-start:auto"></span>
+      </div>
+      <div id="page-status" class="status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="lk-tabs" role="tablist" aria-label="أقسام الصفحة">
+      <button id="tab-luck" role="tab" aria-selected="true">تحكم هدايا الحظ</button>
+      <button id="tab-gifts" role="tab" aria-selected="false" class="secondary">تحكم الهدايا الثابتة</button>
+    </div>
+
+    <!-- ============ 1) تحكم هدايا الحظ ============ -->
+    <section id="pane-luck">
+      <div class="card">
+        <h3 class="set-h">التشغيل والحدود</h3>
+        <div class="lk-row">
+          <label><span>الميزة شغالة</span>
+            <select id="lk-enabled"><option value="true">شغالة</option><option value="false">موقوفة</option></select>
+          </label>
+          <label><span>حد الفتحات في اليوم (0 = بلا حد)</span><input id="lk-daily" type="number" min="0" step="1" /></label>
+          <label><span>أقل تباعد بين الفتحات (ثانية)</span><input id="lk-gap" type="number" min="0" step="1" /></label>
+          <button id="lk-save-settings" class="secondary">حفظ</button>
+        </div>
+        <div class="lk-hint">الحد اليومي والتباعد يخصّان كل عضو على حدة. صفر يعني بلا حد.</div>
+        <div id="lk-stats" class="sub lk-num"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="set-h">الصناديق</h3>
+        <p class="sub">سعر الصندوق بالكوينز، وترتيبه في الشاشة، وإيقافه يخفيه من التطبيق فورًا.</p>
+        <div id="lk-tiers" class="lk-grid" role="list" aria-label="الصناديق"></div>
+        <h4 class="set-h">صندوق جديد</h4>
+        <div class="lk-row">
+          <label><span>الكود (إنجليزي)</span><input id="nt-code" placeholder="small" dir="ltr" /></label>
+          <label><span>الاسم</span><input id="nt-name" placeholder="صندوق الحظ الصغير" /></label>
+          <label><span>السعر بالكوينز</span><input id="nt-price" type="number" min="1" step="1" /></label>
+          <label><span>الترتيب</span><input id="nt-sort" type="number" min="1" step="1" value="100" /></label>
+          <button id="nt-create">إضافة صندوق</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="set-h">مكوّنات الصندوق والنسب</h3>
+        <p class="sub">كل صف = هدية من الكتالوج الثابت + وزنها. النسبة تُحسب على الخادم من مجموع الأوزان وتظهر هنا كما يراها اللاعب قبل الشراء. «كوينز ترجع» تعني أن الدافع يستعيد كوينز مع الهدية (الجاكبوت يعيد سعر الصندوق كاملًا).</p>
+        <label class="sub" style="display:flex;flex-direction:column;gap:.2rem;max-width:320px"><span>الصندوق</span>
+          <select id="lk-tier-select" aria-label="اختيار الصندوق"></select>
+        </label>
+        <div id="lk-outcomes" class="lk-grid" role="list" aria-label="مكوّنات الصندوق"></div>
+        <h4 class="set-h">إضافة مكوّن</h4>
+        <div class="lk-row">
+          <label><span>الهدية</span><select id="no-gift"></select></label>
+          <label><span>الوزن</span><input id="no-weight" type="number" min="1" step="1" value="10" /></label>
+          <label><span>كوينز ترجع للدافع</span><input id="no-bonus" type="number" min="0" step="1" value="0" /></label>
+          <label><span>جاكبوت</span><select id="no-jackpot"><option value="false">لا</option><option value="true">نعم</option></select></label>
+          <button id="no-add" class="secondary">إضافة</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="set-h">آخر الفتحات</h3>
+        <div id="lk-draws" class="lk-grid" role="list" aria-label="آخر الفتحات"></div>
+      </div>
+    </section>
+
+    <!-- ============ 2) تحكم الهدايا الثابتة ============ -->
+    <section id="pane-gifts" hidden>
+      <div class="card">
+        <h3 class="set-h">كتالوج الهدايا الثابتة</h3>
+        <p class="sub">الهدايا العادية اللي تُرسل في الغرف والخاص. تعديل أي هدية هنا يظهر في التطبيق فورًا، وإيقافها يخفيها من قائمة الإهداء ومن صناديق الحظ.</p>
+        <div id="gf-list" class="lk-grid" role="list" aria-label="الهدايا الثابتة"></div>
+        <h4 class="set-h">هدية جديدة</h4>
+        <div class="lk-row">
+          <label><span>الاسم</span><input id="ng-name" placeholder="وردة" /></label>
+          <label><span>الأيقونة (كود)</span><input id="ng-icon" placeholder="rose" dir="ltr" /></label>
+          <label><span>السعر</span><input id="ng-price" type="number" min="0" step="1" /></label>
+          <label><span>النقاط</span><input id="ng-points" type="number" min="0" step="1" /></label>
+          <label><span>الفئة</span><input id="ng-category" placeholder="basic" dir="ltr" /></label>
+          <label><span>مدة الأنيميشن (ms)</span><input id="ng-anim" type="number" min="0" step="100" value="1200" /></label>
+          <label><span>الترتيب</span><input id="ng-sort" type="number" min="1" step="1" value="100" /></label>
+          <button id="ng-create">إضافة هدية</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="card">
+      <p class="sub">كل تعديل بيتسجل في سجل الإدارة (luck_admin_log / gift_admin_log) باسم المشرف ووقت التعديل.</p>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../config.js"></script>
+  <script src="../js/01-core.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    const sb2 = (typeof sb !== "undefined" && sb) ? sb
+      : window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const $id = (x) => document.getElementById(x);
+
+    let state = { panel: null, tiers: [], gifts: [], selectedTier: null };
+
+    const ERR = {
+      not_admin: "الحساب مش مشرف.",
+      not_authenticated: "سجّل الدخول الأول من التطبيق.",
+      user_suspended: "الحساب موقوف.",
+      luck_closed: "هدايا الحظ موقوفة من الإعدادات.",
+      luck_code: "كود الصندوق لازم حروف إنجليزية صغيرة وأرقام (2 إلى 40).",
+      luck_name: "اسم الصندوق مطلوب.",
+      luck_price: "سعر الصندوق لازم أكبر من صفر.",
+      luck_weight: "الوزن لازم أكبر من صفر.",
+      luck_gift: "اختَر هدية موجودة في الكتالوج.",
+      luck_gift_missing: "الهدية المختارة مش موجودة في الكتالوج.",
+      luck_tier_not_found: "الصندوق مش موجود.",
+      luck_outcome_not_found: "المكوّن مش موجود.",
+      luck_key: "المفتاح لازم يبدأ بـ luck_.",
+      gift_name: "اسم الهدية مطلوب.",
+      gift_price: "سعر الهدية لا يكون سالبًا.",
+      gift_points: "نقاط الهدية لا تكون سالبة.",
+      gift_not_found: "الهدية مش موجودة.",
+      gift_no_fields: "مفيش أي حقل للتعديل."
+    };
+
+    function errText(e) {
+      const raw = (e && (e.message || e.error_description || e.details)) || String(e || "");
+      for (const k of Object.keys(ERR)) {
+        if (raw.indexOf(k) !== -1) return ERR[k];
+      }
+      return raw || "حصل خطأ غير متوقع.";
+    }
+    function say2(text, ok) {
+      const el = $id("page-status");
+      el.textContent = text || "";
+      el.className = "status " + (text ? (ok ? "ok" : "err") : "");
+      if (text) { el.setAttribute("role", "status"); }
+    }
+    async function rpc(fn, args) {
+      const { data, error } = await sb2.rpc(fn, args || {});
+      if (error) throw error;
+      return data;
+    }
+    const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
+      { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const num = (v) => Number(v || 0).toLocaleString("ar-EG");
+
+    // ---------- الحماية: لازم جلسة + دور مشرف ----------
+    async function boot() {
+      const { data } = await sb2.auth.getSession();
+      if (!data || !data.session) {
+        $id("guard-why").textContent = "مفيش حساب مسجل دخول. افتح التطبيق وسجّل الدخول الأول، وبعدها ارجع للصفحة دي.";
+        $id("guard").hidden = false;
+        return false;
+      }
+      let role = "user";
+      try { role = await rpc("get_my_role"); } catch (e) { role = "user"; }
+      if (role !== "admin" && role !== "owner") {
+        $id("guard").hidden = false;
+        return false;
+      }
+      if (typeof myRole !== "undefined") { try { myRole = role; } catch (e) {} }
+      $id("who").textContent = role === "owner" ? "مدير البرنامج" : "مشرف";
+      return true;
+    }
+
+    // ---------- القسم 1: هدايا الحظ ----------
+    async function loadLuck() {
+      const p = await rpc("admin_luck_panel");
+      state.panel = p;
+      $id("lk-enabled").value = p.enabled ? "true" : "false";
+      $id("lk-daily").value = p.daily_limit;
+      $id("lk-gap").value = p.min_seconds;
+      const s = p.stats || {};
+      $id("lk-stats").textContent =
+        "آخر 7 أيام: " + num(s.draws) + " فتحة · كوينز داخلة " + num(s.coins_in) +
+        " · كوينز راجعة " + num(s.bonus_out) + " · قيمة الهدايا " + num(s.gifts_value) +
+        " · جاكبوت " + num(s.jackpots) + " · صافي الكوينز " + num(s.net_coins);
+      state.tiers = p.tiers || [];
+      renderTiers();
+      renderTierSelect();
+      await renderOutcomes();
+      await loadDraws();
+    }
+
+    function renderTiers() {
+      const box = $id("lk-tiers");
+      if (!state.tiers.length) { box.innerHTML = '<p class="sub">مفيش صناديق بعد. أضف أول صندوق من تحت.</p>'; return; }
+      box.innerHTML = state.tiers.map((t, i) => `
+        <div class="lk-row ${t.active ? "" : "off"}" role="listitem" data-tier="${esc(t.id)}">
+          <label><span>الكود</span><input data-f="code" value="${esc(t.code)}" dir="ltr" /></label>
+          <label><span>الاسم</span><input data-f="name" value="${esc(t.name)}" /></label>
+          <label><span>السعر</span><input data-f="price" type="number" min="1" value="${esc(t.price)}" /></label>
+          <label><span>الترتيب</span><input data-f="sort" type="number" min="1" value="${esc(t.sort)}" /></label>
+          <label><span>الحالة</span><select data-f="active">
+            <option value="true"${t.active ? " selected" : ""}>شغّال</option>
+            <option value="false"${t.active ? "" : " selected"}>موقوف</option></select></label>
+          <div class="lk-actions">
+            <button class="secondary" data-act="save-tier">حفظ</button>
+            <button class="secondary" data-act="show-outcomes">المكوّنات</button>
+          </div>
+          <div class="sub" style="grid-column:1/-1">${num((t.outcomes || []).length)} مكوّن · أعلى نسبة ${esc((t.outcomes || []).reduce((m, o) => Math.max(m, Number(o.chance || 0)), 0))}٪</div>
+        </div>`).join("");
+      box.querySelectorAll('[data-act="save-tier"]').forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const row = btn.closest("[data-tier]");
+          const id = row.getAttribute("data-tier");
+          const body = {
+            code: row.querySelector('[data-f="code"]').value.trim(),
+            name: row.querySelector('[data-f="name"]').value.trim(),
+            price: Number(row.querySelector('[data-f="price"]').value || 0),
+            sort: Number(row.querySelector('[data-f="sort"]').value || 100),
+            active: row.querySelector('[data-f="active"]').value === "true"
+          };
+          try { await rpc("admin_luck_tier_upsert", { p_tier: id, p_data: body }); say2("تم حفظ الصندوق.", true); await loadLuck(); }
+          catch (e) { say2(errText(e)); }
+        });
+      });
+      box.querySelectorAll('[data-act="show-outcomes"]').forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.closest("[data-tier]").getAttribute("data-tier");
+          $id("lk-tier-select").value = id;
+          state.selectedTier = id;
+          await renderOutcomes();
+          $id("lk-tier-select").scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+    }
+
+    function renderTierSelect() {
+      const sel = $id("lk-tier-select");
+      const keep = sel.value || state.selectedTier;
+      sel.innerHTML = state.tiers.map((t) =>
+        `<option value="${esc(t.id)}">${esc(t.name)} — ${num(t.price)} كوينز</option>`).join("");
+      if (keep && state.tiers.some((t) => t.id === keep)) sel.value = keep;
+      state.selectedTier = sel.value || (state.tiers[0] && state.tiers[0].id) || null;
+    }
+
+    function tierById(id) { return state.tiers.find((t) => t.id === id) || null; }
+
+    async function renderOutcomes() {
+      const tier = tierById($id("lk-tier-select").value || state.selectedTier);
+      const box = $id("lk-outcomes");
+      if (!tier) { box.innerHTML = '<p class="sub">اختَر صندوقًا الأول.</p>'; return; }
+      const rows = tier.outcomes || [];
+      if (!rows.length) { box.innerHTML = '<p class="sub">الصندوق فاضي. أضف مكوّنًا من تحت.</p>'; return; }
+      box.innerHTML = rows.map((o) => `
+        <div class="lk-row ${o.active ? "" : "off"}" role="listitem" data-out="${esc(o.id)}">
+          <label><span>الهدية</span><select data-f="gift_id">${giftOptions(o.gift_id)}</select></label>
+          <label><span>الوزن</span><input data-f="weight" type="number" min="1" value="${esc(o.weight)}" /></label>
+          <label><span>كوينز ترجع</span><input data-f="bonus_coins" type="number" min="0" value="${esc(o.bonus_coins)}" /></label>
+          <label><span>جاكبوت</span><select data-f="jackpot">
+            <option value="false"${o.jackpot ? "" : " selected"}>لا</option>
+            <option value="true"${o.jackpot ? " selected" : ""}>نعم</option></select></label>
+          <label><span>الترتيب</span><input data-f="sort" type="number" min="1" value="${esc(o.sort)}" /></label>
+          <label><span>الحالة</span><select data-f="active">
+            <option value="true"${o.active ? " selected" : ""}>شغّال</option>
+            <option value="false"${o.active ? "" : " selected"}>موقوف</option></select></label>
+          <div class="lk-actions">
+            <button class="secondary" data-act="save-out">حفظ</button>
+            <button class="secondary" data-act="del-out">حذف</button>
+          </div>
+          <div class="sub" style="grid-column:1/-1">
+            <span class="lk-chance">${esc(o.chance)}٪</span>
+            <span class="lk-pill">سعر الهدية ${num(o.gift_price)}</span>
+            <span class="lk-pill">نقاطها ${num(o.gift_points)}</span>
+            ${o.jackpot ? '<span class="lk-pill gold">جاكبوت</span>' : ""}
+          </div>
+        </div>`).join("");
+
+      box.querySelectorAll('[data-act="save-out"]').forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const row = btn.closest("[data-out]");
+          const id = row.getAttribute("data-out");
+          const body = {
+            gift_id: row.querySelector('[data-f="gift_id"]').value,
+            weight: Number(row.querySelector('[data-f="weight"]').value || 1),
+            bonus_coins: Number(row.querySelector('[data-f="bonus_coins"]').value || 0),
+            jackpot: row.querySelector('[data-f="jackpot"]').value === "true",
+            sort: Number(row.querySelector('[data-f="sort"]').value || 100),
+            active: row.querySelector('[data-f="active"]').value === "true"
+          };
+          try { await rpc("admin_luck_outcome_upsert", { p_outcome: id, p_data: body }); say2("تم حفظ المكوّن.", true); await loadLuck(); }
+          catch (e) { say2(errText(e)); }
+        });
+      });
+      box.querySelectorAll('[data-act="del-out"]').forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("حذف المكوّن نهائيًا؟")) return;
+          const id = btn.closest("[data-out]").getAttribute("data-out");
+          try { await rpc("admin_luck_outcome_delete", { p_outcome: id }); say2("تم الحذف.", true); await loadLuck(); }
+          catch (e) { say2(errText(e)); }
+        });
+      });
+    }
+
+    function giftOptions(selected) {
+      return state.gifts.map((g) =>
+        `<option value="${esc(g.id)}"${String(g.id) === String(selected) ? " selected" : ""}>${esc(g.name_ar || g.name || "هدية")} — ${num(g.price)}</option>`).join("");
+    }
+
+    async function loadDraws() {
+      const rows = await rpc("admin_luck_draws", { p_limit: 30 });
+      const box = $id("lk-draws");
+      if (!rows || !rows.length) { box.innerHTML = '<p class="sub">مفيش فتحات لسه.</p>'; return; }
+      box.innerHTML = rows.map((d) => `
+        <div class="lk-row" role="listitem">
+          <div class="sub" style="grid-column:1/-1">
+            <b>${esc(d.payer)}</b> → <b>${esc(d.receiver)}</b> · ${esc(d.tier)} · ${esc(d.gift)}
+            <span class="lk-pill">دفع ${num(d.price_paid)}</span>
+            <span class="lk-pill">رجع له ${num(d.bonus_coins)}</span>
+            <span class="lk-pill">قيمة الهدية ${num(d.gift_price)}</span>
+            ${d.jackpot ? '<span class="lk-pill gold">جاكبوت</span>' : ""}
+            <span class="sub">${esc(new Date(d.at).toLocaleString("ar-EG"))}</span>
+          </div>
+        </div>`).join("");
+    }
+
+    // ---------- القسم 2: الهدايا الثابتة ----------
+    async function loadGifts() {
+      state.gifts = (await rpc("admin_gift_catalog")) || [];
+      const box = $id("gf-list");
+      const sel = $id("no-gift");
+      if (!state.gifts.length) {
+        box.innerHTML = '<p class="sub">مفيش هدايا في الكتالوج.</p>';
+        sel.innerHTML = "";
+        return;
+      }
+      box.innerHTML = state.gifts.map((g) => `
+        <div class="lk-row ${g.active ? "" : "off"}" role="listitem" data-gift="${esc(g.id)}">
+          <label><span>الاسم</span><input data-f="name_ar" value="${esc(g.name_ar || g.name || "")}" /></label>
+          <label><span>الأيقونة</span><input data-f="icon" value="${esc(g.icon || "")}" dir="ltr" /></label>
+          <label><span>السعر</span><input data-f="price" type="number" min="0" value="${esc(g.price || 0)}" /></label>
+          <label><span>النقاط</span><input data-f="points" type="number" min="0" value="${esc(g.points || 0)}" /></label>
+          ${("category" in g) ? `<label><span>الفئة</span><input data-f="category" value="${esc(g.category || "")}" dir="ltr" /></label>` : ""}
+          ${("animation_ms" in g) ? `<label><span>الأنيميشن (ms)</span><input data-f="animation_ms" type="number" min="0" step="100" value="${esc(g.animation_ms || 0)}" /></label>` : ""}
+          ${("sort" in g) ? `<label><span>الترتيب</span><input data-f="sort" type="number" min="1" value="${esc(g.sort || 100)}" /></label>` : ""}
+          <div class="lk-actions">
+            <button class="secondary" data-act="save-gift">حفظ</button>
+            <button class="secondary" data-act="toggle-gift">${g.active ? "إيقاف" : "تشغيل"}</button>
+          </div>
+        </div>`).join("");
+
+      box.querySelectorAll('[data-act="save-gift"]').forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const row = btn.closest("[data-gift]");
+          const id = row.getAttribute("data-gift");
+          const body = {};
+          row.querySelectorAll("[data-f]").forEach((el) => {
+            const k = el.getAttribute("data-f");
+            body[k] = (el.type === "number") ? Number(el.value || 0) : el.value.trim();
+          });
+          try { await rpc("admin_gift_upsert", { p_gift: id, p_data: body }); say2("تم حفظ الهدية.", true); await loadGifts(); await loadLuck(); }
+          catch (e) { say2(errText(e)); }
+        });
+      });
+      box.querySelectorAll('[data-act="toggle-gift"]').forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const row = btn.closest("[data-gift]");
+          const id = row.getAttribute("data-gift");
+          const gift = state.gifts.find((g) => String(g.id) === String(id));
+          try {
+            await rpc("admin_gift_set_active", { p_gift: id, p_active: !(gift && gift.active) });
+            say2(gift && gift.active ? "تم إيقاف الهدية." : "تم تشغيل الهدية.", true);
+            await loadGifts(); await loadLuck();
+          } catch (e) { say2(errText(e)); }
+        });
+      });
+      sel.innerHTML = state.gifts.filter((g) => g.active).map((g) =>
+        `<option value="${esc(g.id)}">${esc(g.name_ar || g.name || "هدية")} — ${num(g.price)}</option>`).join("");
+    }
+
+    // ---------- الأحداث ----------
+    function wire() {
+      $id("tab-luck").addEventListener("click", () => switchTab("luck"));
+      $id("tab-gifts").addEventListener("click", () => switchTab("gifts"));
+
+      $id("lk-save-settings").addEventListener("click", async () => {
+        try {
+          await rpc("admin_luck_setting", { p_key: "luck_enabled", p_value: $id("lk-enabled").value });
+          await rpc("admin_luck_setting", { p_key: "luck_daily_limit", p_value: String(Number($id("lk-daily").value || 0)) });
+          await rpc("admin_luck_setting", { p_key: "luck_min_seconds", p_value: String(Number($id("lk-gap").value || 0)) });
+          say2("تم حفظ الإعدادات.", true);
+          await loadLuck();
+        } catch (e) { say2(errText(e)); }
+      });
+
+      $id("nt-create").addEventListener("click", async () => {
+        const body = {
+          code: $id("nt-code").value.trim(),
+          name: $id("nt-name").value.trim(),
+          price: Number($id("nt-price").value || 0),
+          sort: Number($id("nt-sort").value || 100),
+          active: true
+        };
+        try {
+          await rpc("admin_luck_tier_upsert", { p_tier: null, p_data: body });
+          say2("تمت إضافة الصندوق.", true);
+          $id("nt-code").value = ""; $id("nt-name").value = ""; $id("nt-price").value = "";
+          await loadLuck();
+        } catch (e) { say2(errText(e)); }
+      });
+
+      $id("lk-tier-select").addEventListener("change", () => { state.selectedTier = $id("lk-tier-select").value; renderOutcomes(); });
+
+      $id("no-add").addEventListener("click", async () => {
+        const tier = $id("lk-tier-select").value || state.selectedTier;
+        if (!tier) { say2("اختَر صندوقًا الأول."); return; }
+        const body = {
+          tier_id: tier,
+          gift_id: $id("no-gift").value,
+          weight: Number($id("no-weight").value || 1),
+          bonus_coins: Number($id("no-bonus").value || 0),
+          jackpot: $id("no-jackpot").value === "true",
+          active: true
+        };
+        try { await rpc("admin_luck_outcome_upsert", { p_outcome: null, p_data: body }); say2("تمت إضافة المكوّن.", true); await loadLuck(); }
+        catch (e) { say2(errText(e)); }
+      });
+
+      $id("ng-create").addEventListener("click", async () => {
+        const body = {
+          name_ar: $id("ng-name").value.trim(),
+          icon: $id("ng-icon").value.trim(),
+          price: Number($id("ng-price").value || 0),
+          points: Number($id("ng-points").value || 0),
+          active: true
+        };
+        if ($id("ng-category").value.trim()) body.category = $id("ng-category").value.trim();
+        if ($id("ng-anim").value) body.animation_ms = Number($id("ng-anim").value);
+        if ($id("ng-sort").value) body.sort = Number($id("ng-sort").value);
+        try {
+          await rpc("admin_gift_upsert", { p_gift: null, p_data: body });
+          say2("تمت إضافة الهدية.", true);
+          ["ng-name", "ng-icon", "ng-price", "ng-points", "ng-category"].forEach((k) => { $id(k).value = ""; });
+          await loadGifts(); await loadLuck();
+        } catch (e) { say2(errText(e)); }
+      });
+    }
+
+    function switchTab(which) {
+      const luck = which === "luck";
+      $id("pane-luck").hidden = !luck;
+      $id("pane-gifts").hidden = luck;
+      $id("tab-luck").setAttribute("aria-selected", luck ? "true" : "false");
+      $id("tab-gifts").setAttribute("aria-selected", luck ? "false" : "true");
+      $id("tab-luck").className = luck ? "" : "secondary";
+      $id("tab-gifts").className = luck ? "secondary" : "";
+      try { history.replaceState(null, "", "#" + which); } catch (e) {}
+    }
+
+    (async function start() {
+      wire();
+      if (location.hash === "#gifts") switchTab("gifts");
+      const ok = await boot();
+      if (!ok) return;
+      try {
+        await loadGifts();      // الكتالوج أولًا: منه تُختار هدايا المكوّنات
+        await loadLuck();
+      } catch (e) { say2(errText(e)); }
+    })();
+  })();
+  </script>
+</body>
+</html>

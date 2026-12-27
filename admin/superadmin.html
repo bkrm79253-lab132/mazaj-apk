@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة السوبر أدمن — مزاج</title>
+  <link rel="stylesheet" href="css/admin.css" />
+  <style>
+    body { max-width: 760px; margin: 0 auto; padding: 1rem; }
+    .sa-card { margin-bottom: 1rem; }
+    .sa-row { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; border: 1px solid rgba(0,0,0,.08); border-radius: .8rem; padding: .5rem .6rem; margin-bottom: .5rem; }
+    .sa-row .nm { font-weight: 700; }
+    .sa-row .meta { font-size: .8rem; opacity: .8; flex: 1 1 100%; }
+    .sa-num { font-size: 1.6rem; font-weight: 800; }
+    .sa-field { display: flex; flex-direction: column; gap: .2rem; margin-bottom: .5rem; }
+    .sa-field span { font-size: .8rem; opacity: .8; }
+  </style>
+</head>
+<body>
+  <div id="sa-loading" class="card sa-card" role="status" aria-live="polite">جارٍ التحميل...</div>
+
+  <div id="sa-deny" class="card sa-card" hidden>
+    <h2 id="sa-deny-title">هذه الصفحة للسوبر أدمن فقط</h2>
+    <p class="sub" id="sa-deny-text">الحساب المسجل دخوله مش سوبر أدمن.</p>
+    <p><a class="full secondary" href="index.html">فتح التطبيق</a></p>
+  </div>
+
+  <div id="sa-main" hidden>
+    <div class="card sa-card">
+      <h1 tabindex="-1" id="sa-title">لوحة السوبر أدمن</h1>
+      <p class="sub" id="sa-who"></p>
+      <div class="sa-row">
+        <span class="nm">عدد الوكالات اللي فتحتها</span>
+        <span class="sa-num" id="sa-count">0</span>
+      </div>
+      <p class="sub" id="sa-total"></p>
+    </div>
+
+    <div class="card sa-card">
+      <h2>وكالاتي</h2>
+      <div id="sa-list" role="list" aria-label="الوكالات اللي فتحتها"></div>
+      <div id="sa-list-msg" class="status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card sa-card">
+      <h2>فتح وكالة جديدة</h2>
+      <label class="sa-field"><span>اسم الوكالة</span>
+        <input id="sa-name" aria-label="اسم الوكالة الجديدة" />
+      </label>
+      <label class="sa-field"><span>نوع الوكالة</span>
+        <select id="sa-kind" aria-label="نوع الوكالة">
+          <option value="hosting">استضافة</option>
+          <option value="charging">شحن</option>
+        </select>
+      </label>
+      <label class="sa-field"><span>تفاصيل (اختياري)</span>
+        <input id="sa-details" aria-label="تفاصيل الوكالة" />
+      </label>
+      <button id="sa-create" class="full" aria-label="فتح الوكالة">فتح الوكالة</button>
+      <div id="sa-msg" class="status" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../config.js"></script>
+  <script>
+  (function () {
+    var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    function $(id) { return document.getElementById(id); }
+    function money(v) { return Number(v || 0).toLocaleString("en-US"); }
+    function when(v) {
+      if (!v) return "";
+      try { return new Date(v).toLocaleDateString("ar-EG", { year: "numeric", month: "numeric", day: "numeric" }); } catch (e) { return ""; }
+    }
+    function deny(title, text) {
+      $("sa-loading").hidden = true;
+      $("sa-main").hidden = true;
+      $("sa-deny").hidden = false;
+      if (title) $("sa-deny-title").textContent = title;
+      if (text) $("sa-deny-text").textContent = text;
+    }
+    function setMsg(id, text, bad) {
+      var e = $(id);
+      if (!e) return;
+      e.textContent = text || "";
+      e.classList.toggle("err", !!bad);
+    }
+    function row(label, value) {
+      var r = document.createElement("div");
+      r.className = "sa-row";
+      r.setAttribute("role", "listitem");
+      var n = document.createElement("span");
+      n.className = "nm";
+      n.textContent = label;
+      r.appendChild(n);
+      var m = document.createElement("span");
+      m.className = "meta";
+      m.textContent = value;
+      r.appendChild(m);
+      return r;
+    }
+
+    async function loadAgencies() {
+      var box = $("sa-list");
+      var r = await sb.rpc("sa_my_agencies");
+      box.innerHTML = "";
+      if (r.error) { setMsg("sa-list-msg", "تعذر تحميل الوكالات: " + r.error.message, true); return; }
+      setMsg("sa-list-msg", "");
+      var rows = r.data || [];
+      $("sa-count").textContent = money(rows.length);
+      var totalProfit = 0;
+      rows.forEach(function (a) { totalProfit += Number(a.profit || 0); });
+      $("sa-total").textContent = rows.length
+        ? ("إجمالي عمولة الوكالات من هدايا أعضائها: " + money(totalProfit) + " كوينز.")
+        : "لسه مفتحتش أي وكالة. استخدم الفورم اللي تحت.";
+      rows.forEach(function (a) {
+        var line = (a.name || "وكالة") + (a.suspended ? " (موقوفة)" : "") + " — " + (a.kind === "charging" ? "شحن" : "استضافة");
+        var meta = "كود: " + (a.code || "بدون") + " — اتعملت " + when(a.created_at) +
+          " — المسؤول: " + (a.agent_name || "بدون مسؤول") + (a.agent_code ? (" (رقم " + a.agent_code + ")") : "") +
+          " — الأعضاء: " + money(a.members) +
+          " — العمولة: " + Number(a.commission_percent || 0) + "%" +
+          " — الأرباح من الهدايا: " + money(a.profit) + " كوينز من أصل " + money(a.gifts_total);
+        box.appendChild(row(line, meta));
+      });
+    }
+
+    async function createAgency() {
+      var nm = (($("sa-name") || {}).value || "").trim();
+      if (nm.length < 2) { setMsg("sa-msg", "اكتب اسم وكالة من حرفين على الأقل.", true); return; }
+      var b = $("sa-create");
+      if (b) b.disabled = true;
+      var r = await sb.rpc("sa_create_agency", {
+        p_name: nm,
+        p_kind: (($("sa-kind") || {}).value) || "hosting",
+        p_details: (($("sa-details") || {}).value) || ""
+      });
+      if (b) b.disabled = false;
+      setMsg("sa-msg", r.error ? r.error.message : (r.data || "تم"), !!r.error);
+      if (!r.error) {
+        $("sa-name").value = "";
+        $("sa-details").value = "";
+        loadAgencies();
+      }
+    }
+
+    (async function boot() {
+      var s = await sb.auth.getSession();
+      if (!s || !s.data || !s.data.session) {
+        deny("لازم تسجل الدخول الأول", "افتح التطبيق وسجّل دخول بحسابك، وبعدها ارجع للرابط ده.");
+        return;
+      }
+      var r = await sb.rpc("sa_whoami");
+      var me = (!r.error && r.data) ? r.data : null;
+      if (!me) { deny("تعذر التحقق من الحساب", "جرّب تحديث الصفحة، ولو المشكلة كملت سجّل خروج ودخول من التطبيق."); return; }
+      if (me.role !== "superadmin" && me.role !== "owner") {
+        deny("هذه الصفحة للسوبر أدمن فقط", "الحساب المسجل دخوله دوره مش سوبر أدمن.");
+        return;
+      }
+      $("sa-loading").hidden = true;
+      $("sa-main").hidden = false;
+      $("sa-who").textContent = (me.name || "عضو") + " — " + (me.role === "owner" ? "مدير البرنامج" : "سوبر أدمن") + (me.code ? (" — رقم " + me.code) : "");
+      $("sa-create").addEventListener("click", createAgency);
+      try { $("sa-title").focus(); } catch (e) {}
+      loadAgencies();
+    })();
+  })();
+  </script>
+</body>
+</html>
